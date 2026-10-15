@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import { generalModule, resourceModule } from "@/store/modules";
-import { breadCrumbModule } from "@/store/modules";
+import { generalModule, resourceModule } from '@/store/modules';
+import { breadCrumbModule } from '@/store/modules';
 
 // components
 import About from './component/About.vue';
@@ -27,7 +27,7 @@ import Form from './component/Form.vue';
  */
 
 const router = createRouter({
-  history: createWebHistory(process.env.ARIADNE_PUBLIC_PATH),
+  history: createWebHistory('/'),
   routes: [
     /*  Maintenance mode */
     // {
@@ -175,7 +175,7 @@ const router = createRouter({
   },
 });
 
-router.beforeEach((to: any, from: any, next: any) => {
+router.beforeEach((to: any, from: any) => {
   if (to?.meta?.title) {
     generalModule.setMeta({
       title: to.meta.title,
@@ -194,7 +194,7 @@ router.beforeEach((to: any, from: any, next: any) => {
     breadCrumbModule.setFrom(from.path);
   }
 
-  next();
+  return true;
 });
 
 export default router;

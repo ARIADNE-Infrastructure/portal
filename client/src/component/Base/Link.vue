@@ -1,29 +1,13 @@
 <template>
-  <a
-    v-if="href"
-    :id="linkId"
-    :href="href"
-    :class="cssClasses"
-    :target="target"
-  >
+  <a v-if="href" :id="linkId" :href="href" :class="cssClasses" :target="target">
     <slot />
   </a>
 
-  <a
-    v-else-if="clickFn"
-    href="#"
-    :class="cssClasses"
-    v-on:click.prevent="clickFn"
-  >
+  <a v-else-if="clickFn" href="#" :class="cssClasses" v-on:click.prevent="clickFn">
     <slot />
   </a>
 
-  <router-link
-    v-else-if="to"
-    :id="linkId"
-    :to="to"
-    :class="cssClasses"
-  >
+  <router-link v-else-if="to" :id="linkId" :to="to" :class="cssClasses">
     <slot />
   </router-link>
 </template>

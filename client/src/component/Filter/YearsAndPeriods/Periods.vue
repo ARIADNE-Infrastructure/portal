@@ -37,7 +37,7 @@
 <script setup lang="ts">
 import { onMounted, watch } from 'vue';
 import { $computed, $$ } from 'vue/macros';
-import { searchModule, periodsModule } from "@/store/modules";
+import { searchModule, periodsModule } from '@/store/modules';
 import { onBeforeRouteLeave } from 'vue-router'
 import FilterAggregation from '@/component/Filter/Aggregation.vue';
 

@@ -18,7 +18,7 @@
     <p class="mb-3x">
       Have a look at the
       <b-link href="https://ariadne-infrastructure.github.io/docs/Portal_User_Guide/Section-1_What" target="_blank" :useDefaultStyle="true">
-        ARIADNE portal guide
+        ARIADNE Portal User Guide
       </b-link>
       for information and help on how to search and navigate the portal or download the PDF version which is far more detailed and contains some examples.
     </p>

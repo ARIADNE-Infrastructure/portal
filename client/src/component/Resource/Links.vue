@@ -91,10 +91,9 @@
 import { nextTick } from 'vue';
 import { $ref, $computed } from 'vue/macros';
 import { useRouter } from 'vue-router'
-import { resourceModule, contactModule } from "@/store/modules";
+import { generalModule, resourceModule, contactModule } from '@/store/modules';
 import utils from '@/utils/utils';
 import BLink from '@/component/Base/Link.vue';
-import ResourceFilteredItems from './FilteredItems.vue';
 
 const props = defineProps<{
   resourceId: string,
@@ -103,7 +102,7 @@ const props = defineProps<{
 const router = useRouter();
 const citeRefId: string = 'citeRef-' + utils.getUniqueId();
 const resource = $computed(() => resourceModule.getResource);
-const apiUrl: string | undefined = $computed(() => process.env.apiUrl);
+const apiUrl: string | undefined = $computed(() => __APP_ENV__.apiUrl);
 let isCiting: boolean = $ref(false);
 
 const citationLink: string = $computed(() => {
@@ -128,7 +127,7 @@ const toggleCiting = (val?: boolean) => {
     nextTick(() => {
       const citeDiv = (document.getElementById(citeRefId) as any);
       citeDiv.focus();
-      if (typeof citeDiv.select === 'function' && !utils.isMobile()) {
+      if (typeof citeDiv.select === 'function' && generalModule.isMobile()) {
         citeDiv.select();
       }
     });

@@ -3,10 +3,7 @@
   <div class="pt-3x max-w-screen-lg mx-auto">
     <div class="px-2x pb-4x pt-4x lg:pt-8x 2xl:pt-11x relative z-10">
       <div class="flex items-center justify-center relative">
-        <img :src="`${ assets }/frontpage/big-logo.png`"
-          alt="ariadne logo"
-          class="mb-xl"
-        />
+        <img :src="`${ assets }/frontpage/big-logo.png`" alt="ariadne logo" class="mb-xl">
         <div
           class="text-green font-bold italic whitespace-nowrap logo-text">
           Research Infrastructure
@@ -56,10 +53,8 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted } from 'vue';
 import { $ref, $computed } from 'vue/macros';
-import { searchModule, generalModule } from "@/store/modules";
+import { searchModule, generalModule } from '@/store/modules';
 import utils from '@/utils/utils';
-import BLink from '@/component/Base/Link.vue';
-import HelpTooltip from '@/component/Help/Tooltip.vue';
 import FilterSearch from '@/component/Filter/Search.vue';
 
 const window = $computed(() => generalModule.getWindow);
@@ -89,9 +84,7 @@ const setBgSlide = (callback?: Function) => {
   }
 
   if (!bgData) {
-    try {
-      bgData = JSON.parse(window.localStorage.getItem(storageId + bgTotalPics));
-    } catch (ex) {}
+    bgData = utils.tryGet(() => JSON.parse(window.localStorage.getItem(storageId + bgTotalPics)));
   }
 
   if (!bgData) {
@@ -109,14 +102,15 @@ const setBgSlide = (callback?: Function) => {
     bgData.count++;
   }
 
-  try {
-    window.localStorage.setItem(storageId + bgTotalPics, JSON.stringify(bgData));
-  } catch (ex) {}
+  utils.tryGet(() => window.localStorage.setItem(storageId + bgTotalPics, JSON.stringify(bgData)));
 
   const num = bgData.arr[bgData.count];
   const img = new Image();
-  img.onload = () => {
+
+  const next = () => {
     img.onload = null;
+    img.onerror = null;
+
     if (!bgIsPaused) {
       imageText = frontPageImageTexts[num];
       activeBg = activeBg === 1 ? 2 : 1;
@@ -136,6 +130,9 @@ const setBgSlide = (callback?: Function) => {
     }
     bgTimeout = setTimeout(setBgSlide, bgTime);
   }
+
+  img.onload = next;
+  img.onerror = next; // todo: handle error
   img.src = `${ assets }/frontpage/bg-${ num }.jpg`;
 };
 
@@ -152,9 +149,7 @@ const setSlideDir = (dir: number) => {
 const togglePaused = () => {
   bgIsPaused = !bgIsPaused;
   bgData.paused = bgIsPaused;
-  try {
-    window.localStorage.setItem(storageId + bgTotalPics, JSON.stringify(bgData));
-  } catch (ex) {}
+  utils.tryGet(() => window.localStorage.setItem(storageId + bgTotalPics, JSON.stringify(bgData)));
 };
 
 onMounted(() => {
@@ -162,11 +157,11 @@ onMounted(() => {
   setBgSlide();
 
   // Reset main sore states, if any.
-  searchModule.actionResetResultState();
+  searchModule.resetResultState();
 
   // Auto focus search field on init
   const input: HTMLInputElement | null = document.querySelector('.auto-focus');
-  if (input && !utils.isMobile()) {
+  if (input && !generalModule.isMobile()) {
     input.focus();
   }
 });

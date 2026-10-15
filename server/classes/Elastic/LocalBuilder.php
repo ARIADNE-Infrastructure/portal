@@ -81,7 +81,7 @@ class LocalBuilder {
           $result = $this->remoteClient->search([
             'index' => $this->elasticEnv->index,
             'scroll' => '30m',
-            'body'  => [
+            'body' => [
               'track_total_hits' => true,
               'size' => 2000,
               'query' => [

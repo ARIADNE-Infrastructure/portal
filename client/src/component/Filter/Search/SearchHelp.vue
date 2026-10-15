@@ -54,7 +54,7 @@
 
 <script setup lang="ts">
 import { $ref } from 'vue/macros';
-import HelpTooltip from '@/component/Help/Tooltip.vue';
+import HelpTooltip from '@/component/Base/Tooltip.vue';
 import BLink from '@/component/Base/Link.vue';
 
 let showPopup: boolean = $ref(false);

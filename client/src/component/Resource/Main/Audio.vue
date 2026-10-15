@@ -28,7 +28,7 @@
 <script setup lang="ts">
 import { $computed, $ref } from 'vue/macros';
 import { onBeforeRouteLeave } from 'vue-router';
-import { resourceModule } from "@/store/modules";
+import { resourceModule } from '@/store/modules';
 import BLink from '@/component/Base/Link.vue';
 
 const resource = $computed(() => resourceModule.getResource);

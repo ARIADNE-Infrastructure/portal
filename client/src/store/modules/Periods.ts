@@ -1,7 +1,6 @@
-// store/modules/MyStoreModule.ts
 import { SearchModule } from './Search';
-import { aggregationModule } from "../modules";
-import axios from 'axios';
+import { aggregationModule } from '../modules';
+import utils from '@/utils/utils';
 
 export class PeriodsModule {
   searchModule: SearchModule;
@@ -11,53 +10,47 @@ export class PeriodsModule {
   hasUpdated: boolean = false;
   loaded: boolean = false;
 
-  constructor(searchModule: SearchModule) {
+  constructor (searchModule: SearchModule) {
     this.searchModule = searchModule;
   }
 
-  async setRegions() {
-    try {
-      const url = process.env.apiUrl + '/getPeriodRegions';
-      const res = await axios.get(url);
-      if (res.data?.aggregations?.periodCountry?.buckets) {
-        res.data.aggregations.periodCountry.buckets = await this.getMissingBuckets({
-          key: 'temporalRegion',
-          buckets: res.data.aggregations.periodCountry.buckets,
-        });
-      }
-      this.updateRegions({
-        total: res.data.total,
-        aggs: res.data.aggregations,
-        sum_other_doc_count: res.data?.aggregations?.periodCountry?.sum_other_doc_count,
+  async setRegions () {
+    const res = await utils.request('/getPeriodRegions');
+    if (res.data?.aggregations?.periodCountry?.buckets) {
+      res.data.aggregations.periodCountry.buckets = await this.getMissingBuckets({
+        key: 'temporalRegion',
+        buckets: res.data.aggregations.periodCountry.buckets,
       });
-    } catch (ex) {}
+    }
+    this.periodRegions = {
+      total: res.data.total,
+      aggs: res.data.aggregations,
+      sum_other_doc_count: res.data?.aggregations?.periodCountry?.sum_other_doc_count,
+    };
   }
 
-  async setPeriods(payload: any) {
-    try {
-      const url = process.env.apiUrl + '/getPeriodsForCountry?temporalRegion=' + (payload.temporalRegion || '');
-      const res = await axios.get(url);
-      if (res?.data?.filtered_agg?.buckets) {
-        res.data.filtered_agg.buckets = await this.getMissingBuckets({
-          key: 'culturalPeriods',
-          buckets: res.data.filtered_agg.buckets,
-        });
-      }
-      this.updatePeriods(!res?.data?.filtered_agg?.buckets?.length ? null : {
-        sum_other_doc_count: res.data.filtered_agg.sum_other_doc_count,
+  async setPeriods (payload: any) {
+    const res = await utils.request('/getPeriodsForCountry?temporalRegion=' + (payload.temporalRegion || ''));
+    if (res.data?.filtered_agg?.buckets) {
+      res.data.filtered_agg.buckets = await this.getMissingBuckets({
+        key: 'culturalPeriods',
         buckets: res.data.filtered_agg.buckets,
       });
-      if (this.periods && Array.isArray(this.periods.buckets)) {
-        this.updateCachedPeriods(this.periods.buckets);
-        if (!this.hasUpdated && this.periods.buckets.some((b: any) => b?.hasUpdate)) {
-          this.updateHasUpdated(true);
-          axios.get(process.env.apiUrl + '/maybeUpdatePeriods');
-        }
+    }
+    this.updatePeriods(!res.data?.filtered_agg?.buckets?.length ? null : {
+      sum_other_doc_count: res.data.filtered_agg.sum_other_doc_count,
+      buckets: res.data.filtered_agg.buckets,
+    });
+    if (this.periods && Array.isArray(this.periods.buckets)) {
+      this.updateCachedPeriods(this.periods.buckets);
+      if (!this.hasUpdated && this.periods.buckets.some((b: any) => b?.hasUpdate)) {
+        this.hasUpdated = true;
+        utils.request('/maybeUpdatePeriods');
       }
-    } catch (ex) {}
+    }
   }
 
-  async getMissingBuckets(payload: any) {
+  async getMissingBuckets (payload: any) {
     if (Array.isArray(payload.buckets)) {
       const params = this.searchModule.getParams[payload.key];
       if (params) {
@@ -83,30 +76,22 @@ export class PeriodsModule {
     return payload.buckets;
   }
 
-  updateHasUpdated(value: boolean) {
-    this.hasUpdated = value;
-  }
-
-  updateRegions(result: any) {
-    this.periodRegions = result;
-  }
-
-  setLoaded() {
+  setLoaded () {
     this.loaded = true;
   }
 
-  updatePeriods(result: any) {
+  updatePeriods (result: any) {
     this.periods = result;
     if (aggregationModule.getOptions?.culturalPeriods) {
       aggregationModule.getOptions.culturalPeriods.search = '';
       if (aggregationModule.getOptions.culturalPeriods.data?.buckets) {
         aggregationModule.getOptions.culturalPeriods.data = this.periods;
       }
-      aggregationModule.updateOptions({ id: 'culturalPeriods', value: aggregationModule.getOptions.culturalPeriods });
+      aggregationModule.setOptions({ id: 'culturalPeriods', value: aggregationModule.getOptions.culturalPeriods });
     }
   }
 
-  updateCachedPeriods(data: any) {
+  updateCachedPeriods (data: any) {
     if (!this.cachedPeriods) {
       this.cachedPeriods = data.slice();
     } else {
@@ -118,19 +103,19 @@ export class PeriodsModule {
     }
   }
 
-  get getRegions(): any {
+  get getRegions (): any {
     return this.periodRegions?.aggs?.periodCountry;
   }
 
-  get getPeriods(): any {
+  get getPeriods (): any {
     return this.periods;
   }
 
-  get getLoaded(): boolean {
+  get getLoaded (): boolean {
     return this.loaded;
   }
 
-  get getCachedPeriods(): any {
+  get getCachedPeriods (): any {
     return this.cachedPeriods;
   }
 }

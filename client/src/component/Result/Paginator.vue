@@ -16,7 +16,7 @@
 
 <script setup lang="ts">
 import { $computed } from 'vue/macros';
-import { searchModule } from "@/store/modules";
+import { searchModule } from '@/store/modules';
 import VueScrollTo from 'vue-scrollto';
 
 const props = defineProps<{

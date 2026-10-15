@@ -18,8 +18,35 @@
       <p v-if="(!wordCloud && !isLoading) || errorText" class="text-red">
         {{ errorText || 'Internal error. Could not load cloud.' }}
       </p>
+      <div v-else class="sm:flex sm:flex-wrap mb-lg">
+        <div class="flex items-center mr-md mb-sm sm:mb-none">
+          <h3 class="font-bold mr-md text-mmd">Order</h3>
+          <div>
+            <b-select
+              :value="orderValue"
+              :options="orderOptions"
+              :maxWidth="75"
+              color="blue"
+              @input="setOrder"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-center">
+          <h3 class="font-bold mr-md text-mmd">Total</h3>
+          <div>
+            <b-select
+              :value="perPageValue"
+              :options="perPageOptions"
+              :maxWidth="45"
+              color="blue"
+              @input="setPerPage"
+            />
+          </div>
+        </div>
+      </div>
       <canvas class="max-w-full mx-auto" id="cloud" :class="{ 'cursor-pointer': hovering }" @mouseleave="leaveCanvas"></canvas>
-      <span class="fixed bg-black-80 p-sm text-white transition-opacity duration-300" :class="hovering ? 'opacity-100' : 'opacity-0'" ref="cloudTooltip"></span>
+      <span class="fixed pointer-events-none bg-black-80 p-sm text-white transition-opacity duration-300" :class="hovering ? 'opacity-100' : 'opacity-0'" ref="cloudTooltip"></span>
     </section>
   </div>
 </template>
@@ -28,8 +55,9 @@
 import { onMounted, watch } from 'vue';
 import { $ref, $computed, $$ } from 'vue/macros';
 import { useRoute, onBeforeRouteLeave } from 'vue-router'
-import { generalModule, searchModule } from "@/store/modules";
+import { generalModule, searchModule } from '@/store/modules';
 import WordCloud from 'wordcloud';
+import BSelect from '@/component/Base/Select.vue';
 import FilterList from '@/component/Filter/List.vue';
 import FilterToggleable from '@/component/Filter/Toggleable.vue';
 import utils from '@/utils/utils';
@@ -45,27 +73,46 @@ const result = $computed(() => searchModule.getAggsResult?.aggs);
 const errorText: string = $computed(() => error || searchModule.getAggsResult.error || '');
 const isLoading: boolean = $computed(() => generalModule.getIsLoading || searchModule.getIsAggsLoading);
 
+const orderOptions = $computed(() => searchModule.getWhatOrderOptions);
+const orderValue = $computed(() => searchModule.params?.aggOrder || '');
+const setOrder = (value: string) => searchModule.setSearch({ aggOrder: value });
+
+const perPageOptions = $computed(() => searchModule.getPerPageOptions);
+const perPageValue = $computed(() => searchModule.params?.aggSize || '20');
+const setPerPage = (value: string) => searchModule.setSearch({ aggSize: value === '20' ? '' : value });
+
 const wordCloud = $computed(() => {
-  const buckets = result?.derivedSubject?.buckets;
+  let buckets = searchModule.getAggsResult?.derived;
   if (!buckets?.length) {
     return [];
   }
-
-  const max = Math.max.apply(null, buckets.map((word: any) => word.doc_count));
-
-  return buckets.map((element: any) => {
-    let count = Math.round(((element.doc_count) / max) * 100);
-    count = Math.min(Math.max(count, 20), 100);
-    return [element.key, count];
+  const min = Math.max(parseInt(perPageValue) || 0, 5);
+  if (min < 20) {
+    buckets = buckets.sort((a: any, b: any) => b.doc_count - a.doc_count).slice(0, min);
+  }
+  const max = Math.max.apply(null, buckets.map((item: any) => item.doc_count));
+  buckets = buckets.map((item: any) => {
+    const count = Math.min(Math.max(Math.round(((item.doc_count) / max) * 100), 20), 100);
+    return [item.key, count];
   });
+  if (orderValue) {
+    buckets = buckets.sort((a: any, b: any) => {
+      const alpha = orderValue?.startsWith('title');
+      const index = alpha ? 0 : 1;
+      const aVal = (orderValue?.endsWith('desc') ? b[index] : a[index]) || '';
+      const bVal = (orderValue?.endsWith('desc') ? a[index] : b[index]) || '';
+      if (alpha) {
+        return aVal.toString().toLowerCase().localeCompare(bVal.toString().toLowerCase(), 'sv');
+      }
+      return (parseFloat(bVal) || 0) - (parseFloat(aVal) || 0);
+    });
+  }
+  return buckets;
 });
 
 // Do search and set result.
 onMounted(async () => {
-  await searchModule.setSearch({
-    fromRoute: true
-  });
-
+  await searchModule.setSearch({ fromRoute: true });
   startWordCloud();
 });
 
@@ -74,7 +121,6 @@ const startWordCloud = () => {
   const rect = document.querySelector('.cloud-wrapper')!.getBoundingClientRect();
   canvas.width = Math.round(rect.width);
   canvas.height = Math.min(Math.max(300, window.innerHeight - 100), 500);
-
   try {
     WordCloud(
       canvas, {
@@ -85,7 +131,9 @@ const startWordCloud = () => {
       rotationSteps: 2,
       shrinkToFit: true,
       drawOutOfBound: false,
-      shuffle: true,
+      shape: orderValue ? 'square' : null,
+      origin: orderValue ? [0, 0] : null,
+      shuffle: !orderValue,
       weightFactor (size: number) {
         return size * canvas.width / 1024;
       },
@@ -100,8 +148,9 @@ const startWordCloud = () => {
       },
       hover: (word: any, dimension: any, e: any) => {
         if (word) {
+          const right = innerWidth - e.clientX < 200;
           cloudTooltip.textContent = word[0];
-          cloudTooltip.style.cssText = `left:${ e.pageX + 15 }px;top:${ e.pageY - 40 }px;`;
+          cloudTooltip.style.cssText = 'left:' + (e.clientX + (right ? - 15 : 15)) + 'px;top:' + (e.clientY - 40) + 'px;' + (right ? 'transform:translateX(-100%);' : '');
           hovering = true;
         } else {
           hovering = false;
@@ -112,6 +161,8 @@ const startWordCloud = () => {
           searchModule.setSearch({
             path: '/search',
             clear: false,
+            aggSize: '',
+            aggOrder: '',
             derivedSubject: word[0]
           });
         }
@@ -136,13 +187,8 @@ const watches = [
       }, 1000);
     }
   }),
-
   watch($$(result), startWordCloud),
-
-  watch(route, () => {
-    searchModule.setSearch({ fromRoute: true });
-  }),
+  watch(route, () => searchModule.setSearch({ fromRoute: true })),
 ];
-
 onBeforeRouteLeave(() => watches.forEach(unwatch => unwatch()));
 </script>

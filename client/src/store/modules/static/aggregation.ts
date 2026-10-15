@@ -126,4 +126,3 @@ export const types = [
     sorted: true
   },
 ];
-

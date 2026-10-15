@@ -48,6 +48,14 @@ input::placeholder, textarea::placeholder {
   left: 76%;
   transform: translateX(-76%);
 }
+footer svg{
+  display: inline;
+  height: 1.1rem;
+  width: auto;
+  margin: -3px 1px 0 -1px;
+  fill: white;
+  color: white;
+}
 @media (max-width: 767px){
   .logo-text{
     left: 5%;

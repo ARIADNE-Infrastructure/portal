@@ -54,8 +54,7 @@ class Query {
   }
 
   /**
-   * Build main elastic consumable query from/with GET params
-   * Notice, this is the main body query, aggregations excluded!
+   * Build main elastic consumable query from/with GET params - notice, this is the main body query, aggregations excluded!
    */
   private function getCurrentQuery () {
     $query['size'] = $this->getSize();
@@ -64,29 +63,32 @@ class Query {
     $operator = !empty($_GET['operator']) && $_GET['operator'] === 'or' ? 'or' : 'and';
     $filters = [];
     $innerQuery = [];
+    $q = trim($_GET['q'] ?? '');
 
-    if (isset($_GET['q'])) {
-      $_GET['q'] = trim($_GET['q']);
-    }
-
-    // Handle incoming user input query string
-    if (empty($_GET['q'])) {
+    if (empty($q)) {
       $innerQuery['bool']['should'] = ['match_all' => new \stdClass()];
 
     } else {
-      $raw = Utils::escapeLuceneValue($_GET['q'], false);
-      $search = sprintf('%s | "%s"', $raw, $raw);
+      $raw = Utils::escapeLuceneValue($q, false);
+      $advanced = $this->getAdvancedQuery($q);
+      $regexp = $advanced && $advanced['type'] === 'regexp';
+      $search = $advanced ? $advanced['q'] : sprintf('%s | "%s"', $raw, $raw);
       $searchField = !empty($_GET['fields']) ? trim($_GET['fields']) : null;
       $fields = QuerySettings::getValidSearchableFields();
 
       if ($searchField && !empty($fields[$searchField])) {
-        $fieldQuery = [
-          'simple_query_string' => [
-            'default_operator' => $operator,
-            'fields' => [explode('^', $fields[$searchField]['fieldPath'])[0]],
-            'query' => $searchField === 'title' ? sprintf('%s | %s*', $search, $raw) : $search,
-          ],
-        ];
+        $fieldPath = explode('^', $fields[$searchField]['fieldPath'])[0];
+        if ($regexp) {
+          $fieldQuery = ['regexp' => [$fieldPath => ['value' => $search, 'case_insensitive' => true]]];
+        } else {
+          $fieldQuery = [
+            'simple_query_string' => [
+              'default_operator' => $operator,
+              'fields' => [$fieldPath],
+              'query' => $searchField === 'title' && !$advanced ? sprintf('%s | %s*', $search, $raw) : $search,
+            ],
+          ];
+        }
         if (!empty($fields[$searchField]['nested'])) {
           $innerQuery['bool'] = ['minimum_should_match' => 1, 'should' => ['nested' => ['path' => $fields[$searchField]['nested'], 'query' => $fieldQuery]]];
         } else {
@@ -98,26 +100,25 @@ class Query {
         $nestedFields = [];
         foreach ($fields as $key => $val) {
           $nested = $val['nested'] ?? null;
-          if (empty($nested)) {
-            $searchFields[] = $val['fieldPath'];
+          if (!empty($nested)) {
+            if ($regexp) {
+              $fieldArr = explode('^', $val['fieldPath']);
+              $fieldQuery = ['regexp' => [$fieldArr[0] => ['value' => $search, 'boost' => intval($fieldArr[1]), 'case_insensitive' => true]]];
+            } else {
+              $fieldQuery = ['simple_query_string' => ['default_operator' => $operator, 'fields' => [$val['fieldPath']], 'query' => $search]];
+            }
+            $nestedFields[] = ['nested' => ['path' => $nested, 'query' => $fieldQuery]];
+          } else if ($regexp) {
+            $fieldArr = explode('^', $val['fieldPath']);
+            $searchFields[] = ['regexp' => [$fieldArr[0] => ['value' => $search, 'boost' => intval($fieldArr[1]), 'case_insensitive' => true]]];
           } else {
-            $nestedFields[] = [
-              'nested' => [
-                'path' => $nested,
-                'query' => [
-                  'simple_query_string' => [
-                    'default_operator' => $operator,
-                    'fields' => [$val['fieldPath']],
-                    'query' => $search,
-                  ],
-                ],
-              ],
-            ];
+            $searchFields[] = $val['fieldPath'];
           }
         }
+
         $innerQuery['bool'] = [
           'minimum_should_match' => 1,
-          'should' => array_merge([
+          'should' => $regexp ? array_merge($searchFields, $nestedFields) : array_merge([
             [
               'simple_query_string' => [
                 'default_operator' => $operator,
@@ -137,21 +138,16 @@ class Query {
                 'fields' => [
                   $fields['title']['fieldPath'] . '0',
                 ],
-                'query' => $raw . '*',
+                'query' => $raw . ($advanced ? '' : '*'),
               ],
             ],
           ], $nestedFields),
         ];
       }
     }
+    $query['query'] = $innerQuery;
 
-    // push inner query to main query
-    $query['query'] = $innerQuery; // Attach inner query
-
-    // Push filters
     $filters = QuerySettings::getFilters($_GET);
-
-    // Push filters to main query
     if (!empty($filters)) {
       $musts = [];
       foreach ($filters as $filter) {
@@ -176,14 +172,39 @@ class Query {
   }
 
   /**
-   * Map specific query.
-   * Adds additional map parameters to main query
+   * Returns query stripped from operator doublets if contains any chars
+   */
+  private function getAdvancedQuery ($q) {
+    $advanced = str_split('*~-+|');
+    $chars = null;
+    $type = null;
+
+    if ((str_contains($q, '[') && str_contains($q, ']')) || (str_contains($q, '{') && str_contains($q, '}'))) {
+      $chars = array_merge($advanced, str_split('[]{}()?^'));
+      $type = 'regexp';
+    } else {
+      foreach ($advanced as $char) {
+        if (str_contains($q, $char)) {
+          $chars = $advanced;
+          $type = 'advanced';
+          break;
+        }
+      }
+    }
+
+    if ($type) {
+      $regs = array_map(fn($ch) => sprintf('/\%s+/', $ch), $chars);
+      return ['type' => $type, 'q' => preg_replace($regs, $chars, Utils::escapeLuceneValue($q, false, $chars))];
+    }
+    return null;
+  }
+
+  /**
+   * Map specific query. Adds additional map parameters to main query
    */
   private function getMapQuery ($mainQuery) {
     $mainQuery['_source'] = ['title', 'description', 'resourceType', 'publisher', 'ariadneSubject', 'spatial'];
-
-    // // Viewport
-    $mainQuery['aggregations']['viewport'] = [
+    $mainQuery['aggregations']['viewport'] = [ // viewport
       'nested' => [
         'path' => 'spatial'
       ],
@@ -197,8 +218,7 @@ class Query {
       ]
     ];
 
-    // Filter result. Get only resources with spatial data
-    $filterType = empty($_GET['operator']) || $_GET['operator'] === 'or' ? 'must' : 'filter';
+    $filterType = empty($_GET['operator']) || $_GET['operator'] === 'or' ? 'must' : 'filter'; // Filter result. Get only resources with spatial data
     $mainQuery['query']['bool'][$filterType][] = [
       'nested' => [
         'path' => 'spatial',
@@ -212,9 +232,7 @@ class Query {
       ]
     ];
 
-    /* Do roundtrip to ES to see if result is more than 500. If result count is more
-       than 500 the map doesn't need records data because it's rendering heatmap with
-       data from aggregations->geogrid */
+    // Do roundtrip to ES to see if result is more than 500. If result count is more than 500 the map doesn't need records data because it's rendering heatmap with data from aggregations->geogrid
     $count = 0;
     try {
       $result = $this->getClient()->count([
@@ -229,25 +247,7 @@ class Query {
     }
     if ($count <= $this->settings->environment->mapMarkerThreshhold) { // Render markers - records needed to render markers
       $mainQuery['size'] = $this->settings->environment->mapMarkerThreshhold;
-      $center = [25.3167, 54.9000]; // default value if no boudning box - center of europe
-      if (isset($_GET['bbox'])) {
-        $bbox = explode(',', $_GET['bbox']);
-        $aLat = floatval($bbox[0] ?? 0);
-        $aLon = floatval($bbox[1] ?? 0);
-        $bLat = floatval($bbox[2] ?? 0);
-        $bLon = floatval($bbox[3] ?? 0);
-        $center = [($aLon + $bLon) / 2, ($aLat + $bLat) / 2];
-      }
-      $mainQuery['sort'] = [
-        '_geo_distance' => [
-          'spatial.geopoint' => $center,
-          'order' => 'asc',
-          'mode' => 'min',
-          'nested' => [
-            'path' => 'spatial',
-          ],
-        ],
-      ];
+      $mainQuery['sort'] = $this->getBboxDistanceSort();
     } else {
       $mainQuery['size'] = 0;
     }
@@ -368,14 +368,11 @@ class Query {
     $query = $this->getMapQuery($query);
     $query['_source'] = ['title', 'spatial'];
 
-    if ($query['size'] <= $this->settings->environment->mapMarkerThreshhold) {
-      // mini map renders heatmap, query only aggs needed for heatmap
+    if ($query['size'] <= $this->settings->environment->mapMarkerThreshhold) { // mini map renders heatmap, query only aggs needed for heatmap
       $query['aggregations']['geogridCentroid'] = QuerySettings::getSearchAggregations()['geogridCentroid'];
-    } else {
-      // mini map renders markers, no aggs nedded because markers uses records spatial data
+    } else { // mini map renders markers, no aggs nedded because markers uses records spatial data
       unset($query['aggregations']);
     }
-
     return $this->resultToFrontend($this->elasticDoSearch($query));
   }
 
@@ -410,16 +407,19 @@ class Query {
    */
   public function autocomplete () {
     $q = strtolower(trim($_GET['q'] ?? ''));
-
     if (!$q) {
       return null;
     }
 
     $fields = trim($_GET['fields'] ?? '');
     $isAllFields = empty($fields) || $fields === 'all';
+    $fieldQuery = null;
+    $advanced = $this->getAdvancedQuery($q);
+    $regexp = $advanced && $advanced['type'] === 'regexp';
+    $q = $advanced ? $advanced['q'] : Utils::escapeLuceneValue($q);
 
     if ($fields !== 'aatSubjects') {
-      $q = sprintf('%1$s | %1$s*', Utils::escapeLuceneValue($q));
+      $q = $advanced ? $q : sprintf('%1$s | %1$s*', $q);
       $innerQuery = [];
       $nested = [];
       $fieldTypes = $isAllFields ? [
@@ -441,13 +441,16 @@ class Query {
         $fieldTypes[] = 'title.text^4';
       }
       if (!empty($fieldTypes)) {
-        $innerQuery['bool']['should'][] = [
-          'simple_query_string' => [
-            'default_operator' => 'and',
-            'fields' => $fieldTypes,
-            'query' => $q,
-          ],
-        ];
+        if ($regexp) {
+          foreach ($fieldTypes as $fieldType) {
+            $fieldArr = explode('^', $fieldType);
+            if (!str_contains($fieldArr[0], '.raw')) {
+              $innerQuery['bool']['should'][] = ['regexp' => [$fieldArr[0] => ['value' => $q, 'boost' => intval($fieldArr[1] ?? 1), 'case_insensitive' => true]]];
+            }
+          }
+        } else {
+          $innerQuery['bool']['should'][] = ['simple_query_string' => ['default_operator' => 'and', 'fields' => $fieldTypes, 'query' => $q]];
+        }
       }
       if ($isAllFields || $fields === 'location') {
         $nested['spatial'] = [
@@ -462,109 +465,81 @@ class Query {
         ];
       }
       foreach ($nested as $key => $val) {
-        $innerQuery['bool']['should'][] = [
-          'nested' => [
-            'path' => $key,
-            'query' => [
-              'simple_query_string' => [
-                'default_operator' => 'and',
-                'fields' => $val,
-                'query' => $q,
-              ],
-            ],
-          ],
-        ];
+        if ($regexp) {
+          $fieldArr = explode('^', $val[1]);
+          $fieldQuery = ['regexp' => [$fieldArr[0] => ['value' => $q, 'boost' => intval($fieldArr[1] ?? 1)]]];
+        } else {
+          $fieldQuery = ['simple_query_string' => ['default_operator' => 'and', 'fields' => $val, 'query' => $q]];
+        }
+        $innerQuery['bool']['should'][] = ['nested' => ['path' => $key, 'query' => $fieldQuery]];
       }
-      $query = [
-        '_source' => ['title'],
-        'query' => $innerQuery,
-        'highlight' => [
-          'fields' => [
-            '*' => new \stdClass()
-          ],
-        ],
-      ];
+      $query = ['_source' => ['title'], 'query' => $innerQuery, 'highlight' => ['fields' => ['*' => new \stdClass()]]];
 
       $search = $this->elasticDoSearch($query);
+      if (!isset($search['hits']['total'])) {
+        return null;
+      }
 
-      // set if there are more total results > size
-      $result['hasMoreResults'] = $search['hits']['total']['value'] > count($search['hits']['hits']);
-
-      // loop and set hits
+      $result['hasMoreResults'] = $search['hits']['total']['value'] > count($search['hits']['hits']); // set if there are more total results > size
       $result['hits'] = [];
-      foreach ($search['hits']['hits'] as $key => $value) {
-
+      foreach ($search['hits']['hits'] as $key => $value) { // loop and set hits
         $nValue = Utils::splitLanguages($value['_source'], $this->getDefaultLanguage());
         $result['hits'][$key] = [
           'id' => $value['_id'],
           'label' => $nValue['title'],
         ];
-
-        // get all fields where search string ($q) was found
-        foreach ($value['highlight'] as $hKey=>$hValue) {
+        foreach ($value['highlight'] as $hKey=>$hValue) { // get all fields where search string ($q) was found
           if (str_contains($hKey, '.')) {
-            // delete all after .
-            $hKey = strstr($hKey,'.',true);
+            $hKey = strstr($hKey, '.', true); // delete all after .
           }
           $result['hits'][$key]['fieldHits'][] = $hKey;
         }
-
-        // remove duplicates from fieldHits
-        $result['hits'][$key]['fieldHits'] = array_unique($result['hits'][$key]['fieldHits']);
-
-      }
-
-      return $result;
-
-    } else {
-
-      // Search AAT-subjects
-      $query = [
-        '_source' => ['prefLabel', 'prefLabels'],
-        'size' => 10,
-        'query' => [
-          'nested' => [
-            'path' => 'prefLabels',
-            'query' => [
-              'bool' => [
-                'must' => [
-                  ['match_phrase_prefix' => ['prefLabels.label' => Utils::escapeLuceneValue($q) . '*']]
-                ],
-              ],
-            ],
-          ],
-        ],
-      ];
-
-      $search = $this->elasticDoSearch($query, $this->elasticEnv->subjectIndex);
-
-      // set if there are more total results > size
-      $result['hasMoreResults'] = $search['hits']['total']['value'] > count($search['hits']['hits']);
-
-      // set hits
-      $result['hits'] = [];
-
-      foreach ($search['hits']['hits'] as $hit) {
-        $label = $hit['_source']['prefLabel'];
-        $variants = [];
-
-        if (!empty($hit['_source']['prefLabels'])) {
-          foreach ($hit['_source']['prefLabels'] as $variant) {
-            if ($variant['label'] !== $label) {
-              $variants[] = $variant;
-            }
-          }
-        }
-
-        $result['hits'][] = [
-          'id' => $hit['_id'],
-          'label' => $label,
-          'variants' => $variants,
-        ];
+        $result['hits'][$key]['fieldHits'] = array_unique($result['hits'][$key]['fieldHits']); // remove duplicates from fieldHits
       }
       return $result;
     }
-    return null;
+
+    // Search AAT-subjects
+    if ($regexp) {
+      $fieldQuery = ['regexp' => ['prefLabels.label' => ['value' => $q, 'case_insensitive' => true]]];
+    } else {
+      $fieldQuery = ['match_phrase_prefix' => ['prefLabels.label' => $q . ($advanced ? '' : '*')]];
+    }
+
+    $query = [
+      '_source' => ['prefLabel', 'prefLabels'],
+      'size' => 10,
+      'query' => [
+        'nested' => [
+          'path' => 'prefLabels',
+          'query' => [
+            'bool' => [
+              'must' => [$fieldQuery],
+            ],
+          ],
+        ],
+      ],
+    ];
+    $search = $this->elasticDoSearch($query, $this->elasticEnv->subjectIndex);
+    $result['hasMoreResults'] = $search['hits']['total']['value'] > count($search['hits']['hits']); // set if there are more total results > size
+    $result['hits'] = []; // set hits
+    foreach ($search['hits']['hits'] as $hit) {
+      $label = $hit['_source']['prefLabel'];
+      $variants = [];
+      if (!empty($hit['_source']['prefLabels'])) {
+        foreach ($hit['_source']['prefLabels'] as $variant) {
+          if ($variant['label'] !== $label) {
+            $variants[] = $variant;
+          }
+        }
+      }
+      $result['hits'][] = [
+        'id' => $hit['_id'],
+        'label' => $label,
+        'variants' => $variants,
+      ];
+    }
+    return $result;
   }
 
   /**
@@ -911,16 +886,11 @@ class Query {
    * Frontend wants data in a specifik form.
    */
   private function resultToFrontend ($result) {
-    // Probably the only error message we want to pass on to frontend
-    if (isset($result['error']['message'])) {
+    if (isset($result['error']['message'])) { // Probably the only error message we want to pass on to frontend
       $jsonMsg = json_decode($result['error']['message']);
       if (isset($jsonMsg->error->root_cause[0]->reason)) {
         if (str_starts_with($jsonMsg->error->root_cause[0]->reason, 'Result window is too large')) {
-          return [
-            'error' => [
-              'msg' => "Scrolling exceeded maximum"
-            ]
-          ];
+          return ['error' => ['msg' => "Scrolling exceeded maximum"]];
         }
       }
       return [];
@@ -946,20 +916,45 @@ class Query {
    * Handle sorting.
    */
   private function getSort () {
-    if (!empty($_GET['sort'])) {
-      $sort = QuerySettings::getSearchSort()[$_GET['sort']] ?? null;
+    $sortParam = $_GET['sort'] ?? null;
+    if (!empty($sortParam)) {
+      $sort = QuerySettings::getSearchSort()[$sortParam] ?? null;
       if ($sort) {
-        $ret = [
-          $sort['key'] => ['order' => ($_GET['order'] ?? '') === 'desc' ? 'desc' : 'asc']
-        ];
+        $ret = [$sort['key'] => ['order' => ($_GET['order'] ?? '') === 'desc' ? 'desc' : 'asc']];
         if ($sort['nested']) {
           $ret[$sort['key']]['nested']['path'] = $sort['nested'];
         }
         return $ret;
       }
+      if ($sortParam === 'distance') {
+        return $this->getBboxDistanceSort();
+      }
+    }
+    return ['_score' => ['order' => 'desc']];
+  }
+
+  /**
+   * Returns bounding box distance sort filter - if not set default is center of europe
+   */
+  private function getBboxDistanceSort () {
+    $center = [25.3167, 54.9000];
+    if (isset($_GET['bbox'])) {
+      $bbox = explode(',', $_GET['bbox']);
+      $aLat = floatval($bbox[0] ?? 0);
+      $aLon = floatval($bbox[1] ?? 0);
+      $bLat = floatval($bbox[2] ?? 0);
+      $bLon = floatval($bbox[3] ?? 0);
+      $center = [($aLon + $bLon) / 2, ($aLat + $bLat) / 2];
     }
     return [
-      '_score' => ['order' => 'desc']
+      '_geo_distance' => [
+        'spatial.geopoint' => $center,
+        'order' => 'asc',
+        'mode' => 'min',
+        'nested' => [
+          'path' => 'spatial',
+        ],
+      ],
     ];
   }
 
@@ -983,8 +978,7 @@ class Query {
    * Size - amount of posts per page
    */
   private function getSize () {
-    $size = intval($_GET['size'] ?? 20);
-    return min(max($size, 0), 50);
+    return min(max(intval($_GET['size'] ?? 20), 0), 50);
   }
 
   /**
@@ -1085,7 +1079,7 @@ class Query {
 
     if ($type === 'title') {
       if (!empty($record['title'])) {
-        foreach($record['title'] as $title) {
+        foreach ($record['title'] as $title) {
           $matches[] = [
             'match' => [
               'title.text' => Utils::escapeLuceneValue($title['text'])
@@ -1094,7 +1088,6 @@ class Query {
         }
       }
     } elseif ($type === 'location') {
-
       if (!empty($record['spatial'])) {
         $spatialMatches = [];
         foreach ($record['spatial'] as $spatial) {
@@ -1106,7 +1099,7 @@ class Query {
             ];
           }
         }
-        if(!empty($spatialMatches)) {
+        if (!empty($spatialMatches)) {
           $matches = [
             'nested' => [
               'path' => 'spatial',
@@ -1145,14 +1138,13 @@ class Query {
             ];
           }
         }
-        if(!empty($temporalMatches)) {
+        if (!empty($temporalMatches)) {
           $matches = [
             'nested' => [
               'path' => 'temporal',
               'query' => [
                 'bool' => [
-                  // temporary fix - was before 'should' => [ $temporalMatches ] - but now started crashing
-                  'should' => is_array($temporalMatches) ? $temporalMatches : [$temporalMatches],
+                  'should' => is_array($temporalMatches) ? $temporalMatches : [$temporalMatches], // temporary fix - was before 'should' => [ $temporalMatches ] - but now started crashing
                 ]
               ]
             ]
@@ -1160,7 +1152,6 @@ class Query {
         }
       }
     } else { // default - subject & temporal
-
       if (!empty($record['nativeSubject'])) {
         foreach ($record['nativeSubject'] as $subject) {
           if (!empty($subject['prefLabel'])) {
@@ -1172,9 +1163,7 @@ class Query {
           }
         }
       }
-
       if (!empty($record['temporal'])) {
-
         $temporalMatches = [];
         foreach ($record['temporal'] as $temporal) {
           if (!empty($temporal['periodName'])) {
@@ -1185,7 +1174,7 @@ class Query {
             ];
           }
         }
-        if(!empty($temporalMatches)) {
+        if (!empty($temporalMatches)) {
           $matches = [
             'nested' => [
               'path' => 'temporal',
@@ -1223,7 +1212,6 @@ class Query {
 
     $result = $this->elasticDoSearch($params)['hits']['hits'];
     $ret = [];
-
     foreach ($result as $res) {
       $nRes = Utils::splitLanguages($res['_source'], $this->getDefaultLanguage());
       $ret[] = [
@@ -1464,8 +1452,8 @@ class Query {
     $services = $this->elasticDoSearch($params, $this->elasticEnv->servicesIndex)['hits']['hits'] ?? [];
     $publishers = $this->elasticDoSearch($params, $this->elasticEnv->publishersIndex)['hits']['hits'] ?? [];
     return [
-      'services' => array_map(function ($s) { return $s['_source']; }, $services),
-      'publishers' => array_map(function ($p) { return $p['_source']; }, $publishers),
+      'services' => array_map(fn($s) => $s['_source'], $services),
+      'publishers' => array_map(fn($p) => $p['_source'], $publishers),
     ];
   }
 
@@ -1564,7 +1552,7 @@ class Query {
     $searchParams['track_total_hits'] = true;
     $params = [
       'index' => $index ?: $this->elasticEnv->index,
-      'body'  => $searchParams,
+      'body' => $searchParams,
     ];
 
     try {

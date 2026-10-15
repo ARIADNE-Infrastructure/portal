@@ -16,7 +16,7 @@ class AATDescendants {
   /**
    * Constructor
    */
-  public function __construct() {
+  public function __construct () {
     $this->elasticEnv = AppSettings::getSettingsEnv();
     $this->dataFolder = dirname(__FILE__) . '/data/aat-desc';
   }
@@ -27,7 +27,7 @@ class AATDescendants {
    * Iterate all records from OpenSearch and fetch children
    * Note: this function can take over 1 hour
    */
-  public function createTree() {
+  public function createTree () {
     if (!is_dir($this->dataFolder)) {
       die('No data folder exists');
     }
@@ -91,7 +91,7 @@ class AATDescendants {
   /**
    * OpenSearch query to get all AAT records. Uses the scroll api (more than 10k posts)
    */
-  private function getTermsFromSource() {
+  private function getTermsFromSource () {
     $client = Query::instance()->getClient();
     $res = [];
 
@@ -99,7 +99,7 @@ class AATDescendants {
       $firstRes = $client->search([
         'index' => $this->elasticEnv->subjectIndex,
         'scroll' => '5m',
-        'body'  => [
+        'body' => [
           'size' => 10000,
           '_source' => ['broader', 'uri', 'prefLabel'],
           'track_total_hits' => true,
@@ -133,7 +133,7 @@ class AATDescendants {
   /**
    * OpenSearch query to get all AAT term descendants.
    */
-  public function getDescendants($term) {
+  public function getDescendants ($term) {
     // Ariadne resources derivedSubject.prefLabel keyword doesn't allways match aat-index prefLabel.
     // Get requested term ID (URI). to do an exact match between Ariadne resource and AAT-index.
 
@@ -155,12 +155,10 @@ class AATDescendants {
       return [];
     }
 
-    $derivedSubject = array_filter($subj, function ($var) use ($term)  {
-      return $var['prefLabel'] === $term;
-    });
+    $derivedSubject = array_filter($subj, fn($var) => $var['prefLabel'] === $term);
 
     $aatID = reset($derivedSubject)['id']; // get first id
-    if($aatID) {
+    if ($aatID) {
       $descendants = [];
       $aatID = substr($aatID, strrpos($aatID, '/') + 1);
 
@@ -176,14 +174,14 @@ class AATDescendants {
 
       $descentandsResult = Query::instance()->elasticDoSearch($descendatsQuery, $this->elasticEnv->aatTermDescendantsIndex);
 
-      if(!empty($descentandsResult['hits']['hits'])) {
+      if (!empty($descentandsResult['hits']['hits'])) {
         // allways include requested term
         $descendants[] = [
           'uri' => $descentandsResult['hits']['hits'][0]['_source']['uri'],
           'prefLabel' => $descentandsResult['hits']['hits'][0]['_source']['prefLabel']
         ];
 
-        if(count($descentandsResult['hits']['hits'][0]['_source']['descendants'])) {
+        if (count($descentandsResult['hits']['hits'][0]['_source']['descendants'])) {
           // add all descendants to current requested term
           // array_push( $descendants, array_values($descentandsResult['hits']['hits'][0]['_source']['descendants']));
           $descendants = array_merge( $descendants, $descentandsResult['hits']['hits'][0]['_source']['descendants']);
@@ -200,7 +198,7 @@ class AATDescendants {
    * Takes termDescendants.json file and indexes OpenSearch docs
    *
    */
-  private function indexTermDescendants() {
+  private function indexTermDescendants () {
     $terms = json_decode(file_get_contents($this->dataFolder . '/term-descendants.json'), true);
     if (empty($terms)) {
       die('No data file exists');

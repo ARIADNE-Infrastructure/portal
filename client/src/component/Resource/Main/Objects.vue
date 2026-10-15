@@ -1,7 +1,8 @@
 <template>
   <div v-if="(loading || objectUrls.length) && !failed">
-    <h3 class="text-lg font-bold mb-lg">
-      <i class="fas fa-cube mr-sm"></i> 3D
+    <h3 class="text-lg font-bold mb-lg flex">
+      <img :src="`${ assets }/resource/3d.png`" alt="3d object" width="25" class="mr-xs grayscale hover:grayscale-0 transition-all duration-300" style="transform:scale(1.2);margin-left:-3px">
+      <span>3D</span>
     </h3>
     <div v-if="loading">
       Loading..
@@ -31,12 +32,14 @@
 <script setup lang="ts">
 import { $computed, $ref } from 'vue/macros';
 import { onMounted } from 'vue';
-import { resourceModule } from "@/store/modules";
+import { generalModule, resourceModule } from '@/store/modules';
 import BLink from '@/component/Base/Link.vue';
 
 const emit = defineEmits(['error']);
 const resource = $computed(() => resourceModule.getResource);
+const objectTypes = $computed(() => resourceModule.getObjectTypes);
 const objectUrls = $computed(() => resourceModule.get3dObjectUrls(resource));
+const assets = $computed(() => generalModule.getAssetsDir);
 let displayUrl = $ref('');
 let model = $ref(null);
 let loading = $ref(true);
@@ -53,14 +56,14 @@ const handleLoad = (e: any) => {
 
 onMounted(() => {
   const modelParam = (new URLSearchParams(location.search)).get('model');
-  model = (modelParam ? objectUrls.find(url => url.name === modelParam) : null) || objectUrls[0];
+  model = (modelParam ? objectUrls.find((url: any) => url.name === modelParam) : null) || objectUrls[0];
   failed = !model?.url || !model?.name;
   if (failed) {
     emit('error', failed && objectUrls.length <= 1);
-  } else if (model.type === 'periscope') {
-    displayUrl = model.url;
+  } else if (objectTypes[model.type]) {
+    displayUrl = objectTypes[model.type] + encodeURIComponent(model.url);
   } else {
-    displayUrl = `https://vcg.isti.cnr.it/varie/remote/viewer.html?url=${encodeURIComponent(model.url)}`;
+    displayUrl = model.url;
   }
   loading = false;
 });

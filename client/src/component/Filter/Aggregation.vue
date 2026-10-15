@@ -1,7 +1,5 @@
 <template>
-  <div
-    v-if="utils.objectIsNotEmpty(item?.buckets) && !Object.values(item.buckets).every(b => b.key && utils.isInvalid(b.key))"
-  >
+  <div v-if="utils.objectIsNotEmpty(item?.buckets) && !Object.values(item.buckets).every((b: any) => b.key && utils.isInvalid(b.key))">
     <list-accordion
       :title="resultAggTitle"
       :description="resultAggDescription"
@@ -24,12 +22,8 @@
           @searchUpdate="setBucketListHeight"
         />
 
-        <div
-          v-for="(bucket, key) in filteredAndSortedBuckets"
-          v-bind:key="key"
-        >
+        <div v-for="(bucket, key) in filteredAndSortedBuckets" v-bind:key="key">
           <div v-if="bucket.key && String(bucket.key).trim() && !utils.isInvalid(bucket.key)">
-
             <div
               v-if="resultAggIsActive(id, bucket.key)"
               class="flex justify-between items-center px-md py-sm text-md text-white bg-blue hover:bg-blue-90 group transition-all duration-300 cursor-pointer border-t-base"
@@ -50,13 +44,7 @@
                 </span>
 
                 <span v-else class="flex items-center">
-                  <img v-if="id === 'ariadneSubject'"
-                    :src="getResourceIcon(bucket.key)"
-                    class="mr-sm invert"
-                    alt="icon"
-                    width="25"
-                    height="25"
-                  />
+                  <img v-if="id === 'ariadneSubject'" :src="getResourceIcon(bucket.key)" class="mr-sm invert" alt="icon" width="25" height="25">
                   {{ getFilterText(sortKey ? bucket[sortKey] : bucket.key) }}
                 </span>
               </span>
@@ -70,11 +58,7 @@
               </span>
             </div>
 
-            <div
-              v-else
-              class="flex justify-between items-center px-md py-sm text-md hover:bg-lightGray transition-all duration-300 cursor-pointer border-t-base border-gray"
-              @click="setActive(id, bucket.key, true)"
-            >
+            <div v-else class="flex justify-between items-center px-md py-sm text-md hover:bg-lightGray transition-all duration-300 cursor-pointer border-t-base border-gray" @click="setActive(id, bucket.key, true)">
               <span v-if="id === 'publisher' && findPublisher(bucket.key)">
                 <i class="fas fa-info-circle text-blue pr-sm py-sm transition-color duration-300 hover:text-green"
                   @click.prevent.stop="() => router.push(utils.paramsToString('/publisher/', { publisher: bucket.key }))">
@@ -85,13 +69,7 @@
                   @click.prevent.stop="() => router.push(utils.paramsToString('/subject/' + bucket.key, { derivedSubject: bucket.key }))">
                 </i>
               </span>
-              <img v-else-if="id === 'ariadneSubject'"
-                :src="getResourceIcon(bucket.key)"
-                class="mr-sm"
-                alt="icon"
-                width="25"
-                height="25"
-              />
+              <img v-else-if="id === 'ariadneSubject'" :src="getResourceIcon(bucket.key)" class="mr-sm" alt="icon" width="25" height="25">
 
               <span class="flex-grow break-word pr-lg">
                 {{ getFilterText(sortKey ? bucket[sortKey] : bucket.key) }}
@@ -122,23 +100,13 @@
                   </span>
                 </div>
               </div>
-
             </div>
           </div>
         </div>
-
-        <div
-          v-if="noBucketMatch(id)"
-          class="bg-red text-white p-sm text-md"
-        >
+        <div v-if="noBucketMatch(id)" class="bg-red text-white p-sm text-md">
           No results found.
         </div>
-
-        <div
-          v-else-if="hasMoreDocs"
-          class="bg-yellow text-white p-sm text-md cursor-pointer hover:bg-green transition-background duration-300"
-          @click="getMore++"
-        >
+        <div v-else-if="hasMoreDocs" class="bg-yellow text-white p-sm text-md cursor-pointer hover:bg-green transition-background duration-300" @click="getMore++">
           Get 20 more results..
         </div>
       </div>
@@ -149,10 +117,10 @@
 <script setup lang="ts">
 import { watch, nextTick } from 'vue';
 import { $ref, $computed, $$ } from 'vue/macros';
-import { resourceModule, aggregationModule, generalModule, searchModule } from "@/store/modules";
+import { resourceModule, aggregationModule, generalModule, searchModule } from '@/store/modules';
 import { useRouter, onBeforeRouteLeave } from 'vue-router'
 import utils from '@/utils/utils';
-import ListAccordion from '@/component/List/Accordion.vue';
+import ListAccordion from '@/component/Base/Accordion.vue';
 import FilterAggregationOptions from './Aggregation/Options.vue';
 
 let height = $ref(0);
@@ -176,7 +144,6 @@ const { id, item, shortSortNames, sortKey, sortOrder, sentenceCaseFilterText = t
 
 const fields = $computed(() => resourceModule.getFields);
 const aggType = $computed(() => aggregationModule.getTypes.find(type => type.id === id));
-const isNoFormat = $computed(() => generalModule.isNoFormat);
 const resultAggTitle: string = $computed(() => aggregationModule.getTitle(id));
 const resultAggDescription: string = $computed(() => aggregationModule.getDescription(id));
 const resultAggAnyActive: boolean = $computed(() => aggregationModule.getAnyActive(id, item?.buckets));
@@ -259,7 +226,7 @@ const resultAggIsActive = (key: string, bucketKey: string): boolean => {
 };
 
 const getFilterText = (text: string ): string => {
-  if (aggType?.unformatted || !sentenceCaseFilterText || isNoFormat(text)) {
+  if (aggType?.unformatted || !sentenceCaseFilterText || generalModule.isNoFormat(text)) {
     return text;
   }
   return utils.sentenceCase(text);
@@ -294,7 +261,7 @@ const getResourceIcon = (name: string): string => {
 const unwatch = watch($$(filteredAndSortedBuckets), setBucketListHeight, { deep: true });
 
 onBeforeRouteLeave(() => {
-  aggregationModule.setOptionsToDefault();
+  aggregationModule.clearOptions();
   unwatch();
 });
 </script>

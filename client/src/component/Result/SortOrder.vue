@@ -29,11 +29,11 @@
 
 <script setup lang="ts">
 import { $computed } from 'vue/macros';
-import { searchModule } from "@/store/modules";
+import { searchModule } from '@/store/modules';
 import BSelect from '@/component/Base/Select.vue';
-import HelpTooltip from '@/component/Help/Tooltip.vue';
+import HelpTooltip from '@/component/Base/Tooltip.vue';
 
-const options = $computed(() => searchModule.getSortOptions);
+const options = $computed(() => searchModule.getSortOptions.filter((opt: any) => searchModule.getParams.bbox || opt.group !== 'geo'));
 const order: string = $computed(() => searchModule.getDefaultSort().sort + '-' + searchModule.getDefaultSort().order);
 const orderHelpTexts = $computed(() => searchModule.getOrderHelpTexts);
 

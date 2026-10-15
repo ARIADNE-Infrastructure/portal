@@ -1,32 +1,16 @@
 <template>
   <div>
-    <div
-      v-if="showView && lockBodyOnActive"
-      class="bg-black opacity-60 fixed top-0 left-0 w-full h-full z-30"
-      @click="showView = false"
-    >
-    </div>
+    <div v-if="showView && lockBodyOnActive" class="bg-black opacity-60 fixed top-0 left-0 w-full h-full z-30" @click="showView = false"></div>
 
-    <div
-      class="fixed left-0 z-20 w-none"
-      :class="{ 'z-30 w-auto': showView }"
-    >
+    <div class="fixed left-0 z-20 w-none" :class="{ 'z-30 w-auto': showView }">
       <div
         class="mt-2xl w-toolbar bg-white transition-all ease-out transform duration-300"
-        :class="{
-          '-translate-x-toolbar': !showView,
-          'shadow-full': showView,
-        }"
+        :class="{ '-translate-x-toolbar': !showView, 'shadow-full': showView }"
         :style="[showView ? { 'max-width': `${ style.maxWidth }px` } : {}]"
       >
         <div class="relative">
-          <ul
-            class="bg-yellow text-white inline-block shadow-full absolute top-0 left-full cursor-pointer hover:bg-green transition-color duration-300"
-          >
-            <li
-              @click="toggleView('filters')"
-              class="px-md py-sm cursor-pointer text-md text-center"
-            >
+          <ul class="bg-yellow text-white inline-block shadow-full absolute top-0 left-full cursor-pointer hover:bg-green transition-color duration-300">
+            <li @click="toggleView('filters')" class="px-md py-sm cursor-pointer text-md text-center">
               <i class="fa fa-filter"></i><span v-if="showView">Hide filters</span><span v-else>Show filters</span>
             </li>
           </ul>
@@ -40,18 +24,9 @@
           >
             <slot />
 
-            <div
-              v-if="scrollPosition && style.maxHeight"
-              class="absolute top-0 left-0 w-full h-lg"
-              style="background-image: linear-gradient(to top, transparent, #fff);"
-            >
-            </div>
+            <div v-if="scrollPosition && style.maxHeight" class="absolute top-0 left-0 w-full h-lg" style="background-image: linear-gradient(to top, transparent, #fff);"></div>
 
-            <div v-if="style.maxHeight"
-              class="absolute bottom-0 left-0 w-full h-lg"
-              style="background-image: linear-gradient(to bottom, transparent, #fff);"
-            >
-            </div>
+            <div v-if="style.maxHeight" class="absolute bottom-0 left-0 w-full h-lg" style="background-image: linear-gradient(to bottom, transparent, #fff);"></div>
           </div>
         </div>
       </div>
@@ -62,7 +37,7 @@
 <script setup lang="ts">
 import { watch, onUnmounted, onMounted } from 'vue';
 import { $ref, $computed, $$ } from 'vue/macros';
-import { generalModule } from "@/store/modules";
+import { generalModule } from '@/store/modules';
 import utils from '@/utils/utils';
 
 interface iStyle {

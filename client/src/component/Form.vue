@@ -71,7 +71,6 @@ import { onMounted } from 'vue';
 import { $ref, $computed } from 'vue/macros';
 import { generalModule } from '@/store/modules';
 import utils from '@/utils/utils';
-import axios from 'axios';
 
 const publishers = $computed(() => generalModule.getPublishers);
 const services = $computed(() => generalModule.getServices);
@@ -118,20 +117,17 @@ const sendRequest = async (cmd: string) => {
   if (sending) {
     return;
   }
+
   sending = true;
-  const d = new FormData();
+  const obj: any = { cmd, id: select.toString(), index: type === FormType.Services ? 'services' : 'publishers' };
   for (let key in data) {
-    d.append(key, (key === 'noFormat' ? (data[key] ? 'yes' : '') : data[key]) || '');
+    obj[key] = (key === 'noFormat' ? (data[key] ? 'yes' : '') : data[key]) || '';
   }
-  d.append('cmd', cmd);
-  d.append('id', select.toString());
-  d.append('index', type === FormType.Services ? 'services' : 'publishers');
 
-  const url = utils.paramsToString(process.env.apiUrl + '/updateServices', { id: pw });
-  const res: any = (await axios.post(url, d))?.data?.trim();
+  const res = await utils.request(utils.paramsToString('/updateServices', { id: pw }), obj, 'POST');
 
-  if (res !== 'ok') {
-    error = res || 'Unknown error. Wrong password?';
+  if (res.data !== 'ok') {
+    error = res.data || 'Unknown error. Wrong password?';
   } else {
     if (!generalModule.getFormPw) {
       generalModule.updateFormPw(pw);

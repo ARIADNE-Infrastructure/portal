@@ -31,50 +31,28 @@
         v-on:before-enter="markerViewLeave" v-on:enter="markerViewEnter"
         v-on:before-leave="markerViewEnter" v-on:leave="markerViewLeave"
       >
-        <div
-          v-if="inMarkerView"
-          class="ease-out duration-200 overflow-hidden"
-        >
+        <div v-if="inMarkerView" class="ease-out duration-200 overflow-hidden">
           <ul class="flex justify-center text-mmd text-black border-t-base border-gray p-md bg-white">
             <li class="flex items-center h-2x">
-              <img
-                :src="markerTypes.point.marker"
-                width="15"
-                class="mr-sm"
-                alt="Blue marker - Geo point"
-              >
+              <img :src="markerTypes.point.marker" width="15" class="mr-sm" alt="Blue marker - Geo point">
               Geo point
             </li>
 
             <li class="ml-lg flex items-center h-2x">
-              <img
-                :src="markerTypes.point.shape"
-                width="15"
-                class="mr-sm"
-                alt="Red marker - Geo shape"
-              >
+              <img :src="markerTypes.point.shape" width="15" class="mr-sm" alt="Red marker - Geo shape">
               Geo shape
             </li>
 
             <li class="ml-lg flex items-center h-2x">
-              <img
-                :src="markerTypes.combo.marker"
-                width="21"
-                class="mr-sm"
-                alt="Approximately location marker"
-              >
+              <img :src="markerTypes.combo.marker" width="21" class="mr-sm" alt="Approximately location marker">
               Approx. location
             </li>
-
           </ul>
         </div>
       </transition>
 
       <!-- display as search results -->
-      <div
-        class="bg-yellow p-md text-center text-mmd text-white cursor-pointer hover:bg-green transition-color duration-300"
-        @click="toSearch"
-      >
+      <div class="bg-yellow p-md text-center text-mmd text-white cursor-pointer hover:bg-green transition-color duration-300" @click="toSearch">
         <i class="fas fa-search mr-sm"></i>
         Display as search result
       </div>
@@ -90,11 +68,10 @@
 </template>
 
 <script setup lang="ts">
-import { $computed } from 'vue/macros';
+import { $computed, $ref } from 'vue/macros';
 import { onMounted } from 'vue';
-import { $ref } from 'vue/macros';
-import { searchModule, generalModule } from "@/store/modules";
-import BrowseWhereMap from './BrowseWhere/Map.vue';
+import { searchModule, generalModule } from '@/store/modules';
+import BrowseWhereMap from './BrowseWhere/FullMap.vue';
 import FilterToggleable from '@/component/Filter/Toggleable.vue';
 import FilterList from '@/component/Filter/List.vue';
 import router from '@/router';

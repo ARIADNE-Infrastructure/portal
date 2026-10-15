@@ -1,23 +1,8 @@
 <template>
-  <form
-    class="w-full"
-    @submit.prevent="submit"
-    v-on:keydown.esc="leave"
-    v-click-away="leave"
-  >
-    <div
-      v-if="showFields === 'radio'"
-      class="flex items-center justify-center mb-sm"
-    >
-      <div
-        v-for="field in fields"
-        :key="field.val"
-      >
-        <help-tooltip
-          :top="field.val === 'aatSubjects' ? '-4rem' : '-2.5rem'"
-          left="0"
-          messageClasses="bg-yellow text-white"
-        >
+  <form class="w-full" @submit.prevent="submit" v-on:keydown.esc="leave" v-click-away="leave">
+    <div v-if="showFields === 'radio'" class="flex items-center justify-center mb-sm">
+      <div v-for="field in fields" :key="field.val">
+        <help-tooltip :top="field.val === 'aatSubjects' ? '-4rem' : '-2.5rem'" left="0" messageClasses="bg-yellow text-white">
           <b-radio
             class="mr-xl text-white"
             name="field"
@@ -37,24 +22,13 @@
     </div>
 
     <div class="flex items-center w-full">
-      <div
-        v-if="showFields === 'select' && !veryBig"
-        class="p-sm pl-none pr-md"
-      >
-        <help-tooltip
-          top="-.25rem"
-          left="1rem"
-          messageClasses="bg-blue text-white"
-        >
+      <div v-if="showFields === 'select' && !veryBig" class="p-sm pl-none pr-md">
+        <help-tooltip top="-.25rem" left="1rem" messageClasses="bg-blue text-white">
           <i class="fas fa-question-circle" />
 
           <template v-slot:content>
             <ul class="p-sm -mb-md">
-              <li
-                v-for="helpText of helpTexts"
-                :key="helpText.title"
-                class="mb-md"
-              >
+              <li v-for="helpText of helpTexts" :key="helpText.title" class="mb-md">
                 <strong>{{ helpText.title }}</strong>
                 <div v-html="helpText.text" />
               </li>
@@ -63,10 +37,7 @@
         </help-tooltip>
       </div>
 
-      <div
-        class="relative flex flex-col w-full"
-        :class="{ 'sm:flex-col hg:flex-row': breakHg, 'sm:flex-row': !veryBig }"
-      >
+      <div class="relative flex flex-col w-full" :class="{ 'sm:flex-col hg:flex-row': breakHg, 'sm:flex-row': !veryBig }">
         <b-select
           v-if="showFields === 'select'"
           class="w-full sm:w-10x"
@@ -82,9 +53,7 @@
           <!-- text -->
           <input
             class="flex-1 outline-none border-gray border-base border-r-0 placeholder-darkGray"
-            :class="`${ focusStyle } ${ veryBig ? 'py-mmd' : (big ? 'py-sm' : 'py-xxs') }
-              ${ autoFocus ? ' auto-focus' : ''}
-              ${ veryBig ? 'text-mmd px-md' : 'text-md px-sm' }`"
+            :class="(focusStyle || '') + (veryBig ? ' py-mmd' : (big ? ' py-sm' : ' py-xxs')) + (autoFocus ? ' auto-focus' : '') + (veryBig ? ' text-mmd px-md' : ' text-md px-sm')"
             type="text"
             :placeholder="placeholder"
             v-model="newSearch"
@@ -97,9 +66,7 @@
             :class="sendButtonActiveStyle + ' ' + (veryBig ? 'px-lg text-mmd' : 'px-base text-sm')"
             :disabled="!canUseSendButton"
           >
-            <i
-              class="fas fa-search text-white"
-            />
+            <i class="fas fa-search text-white" />
           </button>
         </div>
 
@@ -120,13 +87,12 @@
 <script setup lang="ts">
 
 import { watch } from 'vue';
-import { $ref, $computed, $$ } from 'vue/macros';
+import { $ref, $computed } from 'vue/macros';
 import { useRoute, onBeforeRouteLeave } from 'vue-router'
-import { resourceModule, searchModule} from "@/store/modules";
-import utils from '@/utils/utils';
+import { resourceModule, searchModule} from '@/store/modules';
 import BSelect from '@/component/Base/Select.vue';
 import BRadio from '@/component/Base/Radio.vue';
-import HelpTooltip from '@/component/Help/Tooltip.vue';
+import HelpTooltip from '@/component/Base/Tooltip.vue';
 import FilterSearchAutocomplete from './Search/Autocomplete.vue';
 import SearchHelp from './Search/SearchHelp.vue';
 
@@ -162,8 +128,6 @@ const placeholder: any = $computed(() => props.useCurrentSearch?'Search '+totalR
 const helpTexts = $computed(() => searchModule.getHelpTexts);
 const fields = $computed(() => resourceModule.getFields);
 
-
-
 const sendButtonActiveStyle: string = $computed(() => {
   if (canUseSendButton) {
     return `bg-${ props.color } border-${ props.color } ${ props.hoverStyle } border-base`;
@@ -182,25 +146,19 @@ const leave = () => {
 const submit = () => {
   updateComponents = -1;
   newSearch = newSearch.trim();
-
   const searchValues: any = {
     clear: !props.useCurrentSearch || props.clearSearch,
     q: newSearch,
     fields: fieldValue,
     page: 0,
   }
-
   if (!props.stayOnPage) {
     searchValues.path = '/search';
   }
-
   searchModule.setSearch(searchValues);
-
-  // reset field
   if (!props.useCurrentSearch) {
     newSearch = '';
   }
-
   emit('submit');
 }
 

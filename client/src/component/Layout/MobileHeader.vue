@@ -1,37 +1,18 @@
 <template>
   <div class="md:hidden">
     <!-- overlay -->
-    <div
-      v-if="show"
-      class="bg-black opacity-60 absolute w-full h-full z-30"
-      @click="toggle"
-    >
-    </div>
+    <div v-if="show" class="bg-black opacity-60 absolute w-full h-full z-30" @click="toggle"></div>
 
-    <header
-      class="fixed top-0 w-full bg-lightGray z-30"
-      :class="{ 'border-b-base border-gray shadow-bottomDark': !show }"
-    >
+    <header class="fixed top-0 w-full bg-lightGray z-30" :class="{ 'border-b-base border-gray shadow-bottomDark': !show }">
       <div class="flex items-center h-4x">
         <!-- logo -->
-        <span
-          @click="navigate('/')"
-          class="block p-base cursor-pointer"
-        >
-          <img
-            :src="`${ assets }/logo.png`"
-            class="transition-opacity duration-300 hover:opacity-80 backface-hidden"
-            alt="logo"
-          >
+        <span @click="navigate('/')" class="block p-base cursor-pointer">
+          <img :src="`${ assets }/logo.png`" class="transition-opacity duration-300 hover:opacity-80 backface-hidden" alt="logo">
         </span>
 
         <!-- stacked menu toggle -->
         <div class="flex w-full justify-end h-full">
-          <button
-            type="button"
-            class="p-base mt-xs mr-base focus:outline-none transition-all duration-300 hover:outline-none hover:text-yellow"
-            @click="toggle"
-          >
+          <button type="button" class="p-base mt-xs mr-base focus:outline-none transition-all duration-300 hover:outline-none hover:text-yellow" @click="toggle">
             <i v-if="show" class="fas fa-times text-xl"></i>
             <i v-else class="fa-bars fas text-xl" />
           </button>
@@ -39,31 +20,17 @@
       </div>
 
       <!-- menu -->
-      <transition
-        v-on:before-enter="onLeave" v-on:enter="onEnter"
-        v-on:before-leave="onEnter" v-on:leave="onLeave"
-      >
-        <div
-          v-show="show"
-          class="ease-out duration-200 overflow-y-hidden"
-        >
+      <transition v-on:before-enter="onLeave" v-on:enter="onEnter" v-on:before-leave="onEnter" v-on:leave="onLeave">
+        <div v-show="show" class="ease-out duration-200 overflow-y-hidden">
           <div class="z-30">
             <ul class="border-t-2 border-midGray">
-              <li
-                v-for="item in generalModule.getMainNavigation"
-                :key="item.path"
-                class="bg-lightGray text-mmd"
-              >
+              <li v-for="item in mainNavigation" :key="item.path" class="bg-lightGray text-mmd">
                 <span
                   @click="navigate(item.path)"
                   :class="`${ item.hover } ${ item.border }` + (isActive(item.path) ? ` ${ item.bg } ${ item.border }` : '')"
                   class="transition-all duration-300 text-midGray2 border-b-3 block p-base text-center cursor-pointer"
                 >
-                  <i
-                    :class="`fa-${ item.icon }`"
-                    class="fas mr-sm"
-                  />
-
+                  <i :class="`fa-${ item.icon }`" class="fas mr-sm" />
                   {{ item.name }}
                 </span>
               </li>
@@ -77,9 +44,9 @@
 
 <script setup lang="ts">
 import { watch, onMounted } from 'vue';
-import { $ref, $computed, $$ } from 'vue/macros';
+import { $ref, $computed } from 'vue/macros';
 import { useRoute, useRouter } from 'vue-router'
-import { generalModule } from "@/store/modules";
+import { generalModule } from '@/store/modules';
 
 const router = useRouter();
 const route = useRoute();
@@ -87,6 +54,7 @@ let show: boolean = $ref(false);
 let path: string = $ref('');
 
 const assets: string = $computed(() => generalModule.getAssetsDir);
+const mainNavigation = $computed(() => generalModule.getMainNavigation);
 
 const toggle = () => {
   show = !show;

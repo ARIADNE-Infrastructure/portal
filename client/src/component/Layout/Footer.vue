@@ -17,8 +17,7 @@
             <i class="fas fa-envelope mr-xs"></i> Contact
           </b-link>
           <span class="pl-xs pr-sm">|</span>
-          <b-link href="https://ariadne-infrastructure.github.io/docs/Portal_User_Guide/Section-1_What" target="_blank" class="hover:underline">
-            <i class="fas fa-file-pdf text-md mr-xs"></i> ARIADNE portal guide
+          <b-link href="https://ariadne-infrastructure.github.io/docs/Portal_User_Guide/Section-1_What" target="_blank" class="hover:underline"><span class="pr-xs"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg></span>ARIADNE Portal User Guide
           </b-link>
           <span class="pl-xs pr-sm">|</span>
           <b-link to="/about" class="hover:underline">
@@ -32,7 +31,7 @@
 
 <script setup lang="ts">
 import { $computed } from 'vue/macros';
-import { generalModule } from "@/store/modules";
+import { generalModule } from '@/store/modules';
 import BLink from '@/component/Base/Link.vue';
 
 const assets: string = $computed(() => generalModule.getAssetsDir);

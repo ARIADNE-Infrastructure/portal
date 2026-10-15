@@ -26,9 +26,7 @@ function getColorsWithOpacity (colors) {
   return colors;
 }
 
-const isDevelopment = process.env.NODE_ENV === 'development';
-
-module.exports = {
+export default {
   future: {
     removeDeprecatedGapUtilities: true,
   },
@@ -41,9 +39,9 @@ module.exports = {
    * Use "npm run dev -- --no-purge" when developing for easier access to all classes
    */
   content: {
-    enabled: isDevelopment && process.argv.includes('--no-purge') ? false : true,
+    enabled: process.env.NODE_ENV !== 'development',
     content: [
-      './dist/index.html',
+      './index.html',
       './src/**/*.{html,ts,vue}',
     ]
   },

@@ -3,7 +3,7 @@
 	<div class="pt-3x px-base max-w-screen-xl mx-auto">
     <h1 class="text-2xl mb-lg">ARIADNE's services</h1>
 
-    <form @submit.prevent="utils.blurMobile()">
+    <form @submit.prevent="blurMobile">
       <input type="text" placeholder="Search among ARIADNE services.."
         class="border-base border-gray w-full max-w-3xl p-sm focus:border-yellow outline-none"
         ref="serviceInput"
@@ -59,7 +59,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { $ref, $computed } from 'vue/macros';
-import { generalModule } from "@/store/modules";
+import { generalModule } from '@/store/modules';
 import utils from '@/utils/utils';
 import BLink from '@/component/Base/Link.vue';
 
@@ -67,9 +67,10 @@ let filter: string = $ref('');
 let serviceInput: any = $ref(null);
 let loading: boolean = $ref(false);
 
+const blurMobile = () => generalModule.blurMobile();
+
 const assets: string = $computed(() => generalModule.getAssetsDir);
 const services: Array<any> = $computed(() => generalModule.getServices);
-
 const filtered = $computed(() => {
   const str = filter.toLowerCase().trim();
   const ret: any = {};
@@ -86,7 +87,7 @@ const filtered = $computed(() => {
 
 onMounted(() => {
   generalModule.callAfterLoadedServices(() => {
-    if (!utils.isMobile()) {
+    if (!generalModule.isMobile()) {
       serviceInput.focus();
     }
     loading = false;

@@ -11,7 +11,7 @@
 
 <script setup lang="ts">
 import { $computed } from 'vue/macros';
-import { generalModule, searchModule } from "@/store/modules";
+import { generalModule, searchModule } from '@/store/modules';
 import router from '@/router';
 
 const active: boolean = $computed(() => generalModule.getIsLoading || searchModule.getIsAggsLoading);

@@ -10,7 +10,7 @@ class Timeline {
    * years will get created. For every interval the number of buckets created is the
    * same but the number of years a bucket spans varies from interval to interval.
    */
-  public static function prepareRangeBucketsAggregation($range) {
+  public static function prepareRangeBucketsAggregation ($range) {
     if (empty($range) || count($range) < 2) {
       $c_year = date("Y");
       $initialRange = [-1000000, -100000, -10000, -1000, 0, 1000, 1250, 1500, 1750];
@@ -84,7 +84,7 @@ class Timeline {
   /**
    * Get all resources where 'from' OR 'until' is INSIDE range
    */
-  public static function buildRangeIntersectingInnerQuery($range) {
+  public static function buildRangeIntersectingInnerQuery ($range) {
     $dateRange = null;
     if ($range) {
       $range = explode(',', $range);
@@ -158,7 +158,7 @@ class Timeline {
           ]
         ];
 
-        foreach($intersectingCombinations as $combo) {
+        foreach ($intersectingCombinations as $combo) {
           $dateRange[] = [
             'nested' => [
               'path' => 'temporal',

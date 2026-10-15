@@ -5,10 +5,7 @@
       v-on:before-enter="transitionLeave" v-on:enter="transitionEnter"
       v-on:before-leave="transitionEnter" v-on:leave="transitionLeave"
     >
-      <div
-        v-if="mapHasHits && !noTopBar"
-        class="bg-lightGray ease-out duration-200 overflow-hidden"
-      >
+      <div v-if="mapHasHits && !noTopBar" class="bg-lightGray ease-out duration-200 overflow-hidden">
         <div class="p-sm items-center flex justify-between">
           <span class="text-md">{{ title }}</span>
           <div class="flex overflow-hidden">
@@ -32,13 +29,8 @@
       </div>
     </transition>
 
-    <div
-      class="relative"
-      style="height: 250px;"
-    >
-      <div v-if="!mapHasHits"
-        class="absolute top-0 left-0 h-full w-full bg-lightGray z-19 text-darkGray text-xl flex items-center justify-center"
-      >
+    <div class="relative" style="height: 250px;">
+      <div v-if="!mapHasHits" class="absolute top-0 left-0 h-full w-full bg-lightGray z-19 text-darkGray text-xl flex items-center justify-center">
         {{ isLoading ? 'Loading..' : 'No locations found' }}
       </div>
       <div v-else
@@ -47,10 +39,7 @@
       </div>
 
       <!-- map -->
-      <div
-        id="mapWrapper"
-        style="height: 250px;"
-      />
+      <div id="mapWrapper" style="height: 250px;" />
     </div>
 
     <!-- map info -->
@@ -58,38 +47,20 @@
       v-on:before-enter="transitionLeave" v-on:enter="transitionEnter"
       v-on:before-leave="transitionEnter" v-on:leave="transitionLeave"
     >
-      <div
-        v-if="showMarkerInfo"
-        class="bg-lightGray ease-out duration-200 overflow-hidden"
-      >
+      <div v-if="showMarkerInfo" class="bg-lightGray ease-out duration-200 overflow-hidden">
         <div class="max-w-screen-xl mx-auto">
           <div class="block md:flex md:justify-between items-center text-center text-midGray text-md">
             <ul class="py-md px-base flex">
               <li class="flex items-center h-2x">
-                <img
-                  :src="markerTypes.point.marker"
-                  width="15"
-                  class="inline mr-sm"
-                  alt="similar marker"
-                >
+                <img :src="markerTypes.point.marker" width="15" class="inline mr-sm" alt="similar marker">
                 Geo point
               </li>
               <li class="ml-lg flex items-center h-2x">
-                <img
-                  :src="markerTypes.point.shape"
-                  width="15"
-                  class="inline mr-sm"
-                  alt="current marker"
-                >
+                <img :src="markerTypes.point.shape" width="15" class="inline mr-sm" alt="current marker">
                 Geo shape
               </li>
               <li class="ml-lg flex items-center h-2x">
-                <img
-                  :src="markerTypes.combo.marker"
-                  width="20"
-                  class="inline mr-sm"
-                  alt="current marker"
-                >
+                <img :src="markerTypes.combo.marker" width="20" class="inline mr-sm" alt="current marker">
                 Approx. location
               </li>
             </ul>
@@ -104,15 +75,15 @@
 import { watch, onMounted, onUnmounted } from 'vue';
 import { $ref, $computed } from 'vue/macros';
 import { useRoute, onBeforeRouteLeave } from 'vue-router'
-import { searchModule, generalModule } from "@/store/modules";
+import { searchModule, generalModule } from '@/store/modules';
 import router from '@/router';
 import utils from '@/utils/utils';
 
-import * as L from "leaflet";
-import Geohash from "latlon-geohash";
-import "leaflet.heat";
-import "leaflet.markercluster";
-import "leaflet-draw";
+import L from 'leaflet';
+import Geohash from 'latlon-geohash';
+import 'leaflet.heat';
+import 'leaflet.markercluster';
+import 'leaflet-draw';
 import 'wicket/wicket-leaflet';
 import Wkt from 'wicket';
 
@@ -222,7 +193,7 @@ const setClusterMarkers = (markerResources: any, noCenter: boolean) => {
         marker.bindTooltip(resource.data?.title?.text || 'Unknown', { keepInView: true, direction: 'top', noWrap: false, offset: [0, -35] } as L.TooltipOptions);
 
         marker.on('click', () => {
-          window.location.href = process.env.ARIADNE_PUBLIC_PATH+'resource/'+ resource.id;
+          window.location.href = '/resource/'+ resource.id;
         });
 
         clusterMarkers!.addLayer(marker);
@@ -252,7 +223,7 @@ const setClusterMarkers = (markerResources: any, noCenter: boolean) => {
         polygonMarker.bindTooltip(resource.data?.title?.text || 'Unknown', { keepInView: true, direction: 'top', noWrap: true, offset: [0, -35] } as L.TooltipOptions);
 
         polygonMarker.on('click', () => {
-          window.location.href = process.env.ARIADNE_PUBLIC_PATH+'resource/'+ resource.id;
+          location.href = '/resource/' + resource.id;
         });
 
         // points needed for fitbBounds (center map)

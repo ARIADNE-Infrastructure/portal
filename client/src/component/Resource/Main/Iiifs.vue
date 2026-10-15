@@ -1,7 +1,8 @@
 <template>
   <div v-if="iiifUrls.length">
-    <h3 class="text-lg font-bold mb-lg">
-      <i class="far fa-image mr-sm"></i> Iiif
+    <h3 class="text-lg font-bold mb-lg flex">
+      <img :src="`${ assets }/resource/iiif.png`" alt="iiif" width="25" class="grayscale hover:grayscale-0 transition-all duration-300 mr-xs backface-hidden" style="margin-left:-2px">
+      <span>Iiif</span>
     </h3>
     <ul class="w-full">
       <li v-for="(url, key) in iiifUrls" class="mb-xs" :key="key">
@@ -19,9 +20,10 @@
 
 <script setup lang="ts">
 import { $computed } from 'vue/macros';
-import { resourceModule } from "@/store/modules";
+import { generalModule, resourceModule } from '@/store/modules';
 import BLink from '@/component/Base/Link.vue';
 
 const resource = $computed(() => resourceModule.getResource);
 const iiifUrls = $computed(() => resourceModule.getIiifUrls(resource));
+const assets = $computed(() => generalModule.getAssetsDir);
 </script>

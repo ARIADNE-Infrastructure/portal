@@ -1,17 +1,10 @@
 <template>
   <div>
-    <!-- FILTER PERIODS AND YEARS - PERIODO POC -->
     <list-tabs :initiallySelectedTabTitle="initiallySelectedTabTitle" @onTabChange="onTabChange">
-      <list-tab
-        title="Filter By Year"
-        icon="fa fa-calendar-alt"
-      >
+      <list-tab title="Filter By Year" icon="fa fa-calendar-alt">
         <p
           class="bg-red text-white text-md ease-in-out duration-200 overflow-hidden"
-          :class="{
-            'h-none': !activePeriodFiltersWarning,
-            'p-sm mb-md': activePeriodFiltersWarning,
-          }"
+          :class="{ 'h-none': !activePeriodFiltersWarning, 'p-sm mb-md': activePeriodFiltersWarning }"
         >
           {{ activePeriodFiltersWarning }}
         </p>
@@ -19,16 +12,10 @@
         <filter-years />
       </list-tab>
 
-      <list-tab
-        title="Filter By Time Periods"
-        icon="fa fa-history"
-      >
+      <list-tab title="Filter By Time Periods" icon="fa fa-history">
         <p
           class="bg-red text-white text-md ease-in-out duration-200 overflow-hidden"
-          :class="{
-            'h-none': !activeYearsFilterWarning,
-            'p-sm mb-md': activeYearsFilterWarning,
-          }"
+          :class="{ 'h-none': !activeYearsFilterWarning, 'p-sm mb-md': activeYearsFilterWarning }"
         >
           {{ activeYearsFilterWarning }}
         </p>
@@ -41,9 +28,9 @@
 
 <script setup lang="ts">
 import { $computed, $ref } from 'vue/macros';
-import { searchModule } from "@/store/modules";
-import ListTabs from '@/component/List/Tabs.vue';
-import ListTab from '@/component/List/Tab.vue';
+import { searchModule } from '@/store/modules';
+import ListTabs from '@/component/Base/Tabs.vue';
+import ListTab from '@/component/Base/Tab.vue';
 import FilterYears from '@/component/Filter/YearsAndPeriods/Years.vue';
 import FilterPeriods from '@/component/Filter/YearsAndPeriods/Periods.vue';
 

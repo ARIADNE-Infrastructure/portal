@@ -1,4 +1,4 @@
-import axios from 'axios';
+import utils from '@/utils/utils';
 import { LoadingStatus, GeneralModule } from './General';
 
 export class SubjectModule {
@@ -10,29 +10,15 @@ export class SubjectModule {
   }
 
   async setSubject (id: string) {
-    let data: any = null;
-
     this.generalModule.updateLoadingStatus(LoadingStatus.Locked);
 
-    try {
-      const url = process.env.apiUrl;
-      const res = await axios.get(`${ url }/getSubject/${ id }`);
-
-      if (res?.data?.id) {
-        data = res.data;
-      }
-    } catch (ex) {}
-
-    this.updateSubject(data);
+    const res: any = await utils.request('/getSubject/' + id);
+    this.subject = res.data?.id ? res.data : null;
 
     this.generalModule.updateLoadingStatus(LoadingStatus.None);
   }
 
-  updateSubject(subject: any) {
-    this.subject = subject;
-  }
-
-  get getSubject() {
+  get getSubject () {
     return this.subject;
   }
 }

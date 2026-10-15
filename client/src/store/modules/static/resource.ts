@@ -15,30 +15,18 @@ export const types = {
   4: 'scientific',
   5: 'artefact',
   6: 'burial',
-
-  // new
   7: 'dating',
   8: 'survey',
   9: 'remote',
   10: 'structure',
   11: 'maritime',
   12: 'inscription',
+};
 
-  /* ISSUE: 19956
-  https://support.d4science.org/issues/19956
-
-  Site/monument > 10
-  Fieldwork > 11
-  Fieldwork report > 12
-  Scientific analysis > 13
-  Date > 14
-  Artefact > 15
-  Fieldwork archive > 16
-  Inscription > 17
-  Burial > 18
-  Rock Art > 19
-*/
-
+export const objectTypes = {
+  '3dhop': 'https://vcg.isti.cnr.it/varie/remote/viewer.html?model=',
+  'iframe': null,
+  'periscope': null,
 };
 
 export const validFromPaths = [

@@ -29,7 +29,7 @@
 <script setup lang="ts">
 import { watch } from 'vue';
 import { $ref, $computed, $$ } from 'vue/macros';
-import { generalModule, searchModule } from "@/store/modules";
+import { generalModule, searchModule } from '@/store/modules';
 
 let yearFrom = $ref(null);
 let yearTo = $ref(null);

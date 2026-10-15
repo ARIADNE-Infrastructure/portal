@@ -1,8 +1,5 @@
 <template>
-  <div
-    v-if="options && id !== 'resourceType'"
-    class="xl:flex p-md"
-  >
+  <div v-if="options && id !== 'resourceType'" class="xl:flex p-md">
     <!-- filter by text -->
     <input
       type="text"
@@ -14,7 +11,6 @@
     >
 
     <div class="flex mt-md xl:mt-none">
-      <!-- sort by name -->
       <button
         type="button"
         @click="setSort(sortKey || 'key')"
@@ -22,14 +18,9 @@
         :class="{ 'bg-blue': options.sortBy === (sortKey || 'key'), 'bg-blue-50': options.sortBy !== (sortKey || 'key') }"
       >
         <span class="pr-xs">{{ name }}</span>
-        <i
-          v-if="options.sortBy === (sortKey || 'key')"
-          class="fa-chevron-down fas mr-sm duration-300 text-sm"
-          :class="{ 'transform rotate-180': options.sortOrder === 'asc' }"
-        />
+        <i v-if="options.sortBy === (sortKey || 'key')" class="fa-chevron-down fas mr-sm duration-300 text-sm" :class="{ 'transform rotate-180': options.sortOrder === 'asc' }" />
       </button>
 
-      <!-- sort by sortkeyoption -->
       <button v-if="sortKeyOption"
         type="button"
         @click="setSort(sortKeyOption)"
@@ -37,14 +28,9 @@
         :class="{ 'bg-blue': options.sortBy === sortKeyOption, 'bg-blue-50': options.sortBy !== sortKeyOption }"
       >
         <span class="pr-xs">{{ sortKeyOptionLabel }}</span>
-        <i
-          v-if="options.sortBy === sortKeyOption"
-          class="fa-chevron-down fas mr-sm duration-300 text-sm"
-          :class="{ 'transform rotate-180': options.sortOrder === 'asc' }"
-        />
+        <i v-if="options.sortBy === sortKeyOption" class="fa-chevron-down fas mr-sm duration-300 text-sm" :class="{ 'transform rotate-180': options.sortOrder === 'asc' }" />
       </button>
 
-      <!-- sort by # of results -->
       <button
         type="button"
         @click="setSort('doc_count')"
@@ -52,11 +38,7 @@
         :class="{ 'bg-blue': options.sortBy === 'doc_count', 'bg-blue-50': options.sortBy !== 'doc_count' }"
       >
         <span class="pr-xs">{{ hits }}</span>
-        <i
-          v-if="options.sortBy === 'doc_count'"
-          class="fa-chevron-down fas mr-sm duration-300 text-sm"
-          :class="{ 'transform rotate-180': options.sortOrder === 'asc' }"
-        />
+        <i v-if="options.sortBy === 'doc_count'" class="fa-chevron-down fas mr-sm duration-300 text-sm" :class="{ 'transform rotate-180': options.sortOrder === 'asc' }" />
       </button>
     </div>
   </div>
@@ -65,8 +47,8 @@
 <script setup lang="ts">
 import { watch, nextTick } from 'vue';
 import { onBeforeRouteLeave } from 'vue-router'
-import { $ref, $computed, $$ } from 'vue/macros';
-import { generalModule, searchModule, aggregationModule } from "@/store/modules";
+import { $computed, $$ } from 'vue/macros';
+import { generalModule, searchModule, aggregationModule } from '@/store/modules';
 import utils from '@/utils/utils';
 
 const emit = defineEmits(['searchUpdate']);

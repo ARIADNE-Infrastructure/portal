@@ -1,26 +1,15 @@
 <template>
   <div v-if="filtered.length">
-    <h3
-      v-if="header"
-      class="text-lg font-bold mt-2x mb-md"
-    >
+    <h3 v-if="header" class="text-lg font-bold mt-2x mb-md">
       {{ header }}
     </h3>
 
-    <b
-      v-if="title"
-      class="mr-xs"
-      :class="filtered.length > 1 ? 'block mb-sm' : ''"
-    >
+    <b v-if="title" class="mr-xs" :class="filtered.length > 1 ? 'block mb-sm' : ''">
       {{ title }}:
       <slot name="helpIcon"></slot>
     </b>
 
-    <div
-      v-for="(item, key) in filtered"
-      :key="key"
-      :class="{ 'mb-sm': !isSingleItem && key < filtered.length - 1, 'inline': isSingleItem }"
-    >
+    <div v-for="(item, key) in filtered" :key="key" :class="{ 'mb-sm': !isSingleItem && key < filtered.length - 1, 'inline': isSingleItem }">
       <span v-if="slotType" :class="{ 'mb-md': !isSingleItem }">
         <i v-if="icon" :class="icon"></i>
 
@@ -63,22 +52,14 @@
           {{ item.institution ? item.institution : getHomepage(item) }}
         </b-link>
 
-        <span
-          v-if="getEmail(item)"
-          class="hover:text-black group block mt-sm md:mt-none md:ml-md md:inline"
-        >
+        <span v-if="getEmail(item)" class="hover:text-black group block mt-sm md:mt-none md:ml-md md:inline">
           <i class="fa fa-envelope mr-sm text-blue group-hover:text-black"></i>
           <span v-html="getEmail(item)"></span>
         </span>
-
       </span>
 
       <span v-else>
-        <slot
-          :item="item"
-          :last="key === filtered.length - 1"
-        >
-        </slot>
+        <slot :item="item" :last="key === filtered.length - 1"></slot>
       </span>
     </div>
   </div>
@@ -86,10 +67,9 @@
 
 <script setup lang="ts">
 import { $computed } from 'vue/macros';
-import { generalModule } from "@/store/modules";
+import { generalModule } from '@/store/modules';
 import utils from '@/utils/utils';
 import BLink from '@/component/Base/Link.vue';
-import HelpTooltip from '@/component/Help/Tooltip.vue';
 
 const props = defineProps<{
   items?: Array<any>,

@@ -21,7 +21,7 @@
 <script setup lang="ts">
 import utils from '@/utils/utils';
 import Config from '@/../tailwind.config.js';
-import ListAccordion from '@/component/List/Accordion.vue';
+import ListAccordion from '@/component/Base/Accordion.vue';
 
 const getClassType = (confKey: any, key: any, val: any): string => {
   if (/color/i.test(confKey)) {

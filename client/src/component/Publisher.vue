@@ -5,10 +5,10 @@
 
         <div class="xl:flex justify-between">
           <div class="max-w-2xl">
-            <img :src="utils.validUrl(publisher.img) ? publisher.img : `${assets}/publishers/${utils.escHtml(publisher.img)}`" alt="logo" />
+            <img :src="utils.validUrl(publisher.img) ? publisher.img : `${assets}/publishers/${utils.escHtml(publisher.img)}`" alt="logo">
           </div>
           <a href="https://www.coretrustseal.org/" target="_blank" class="block mt-md xl:ml-md xl:mt-none" style="width:75px" v-if="ctsCertified">
-            <img :src="`${assets}/CTS-logo.png`" alt="CoreTrustSeal Certified">
+            <img :src="`${assets}/resource/cts.png`" alt="CoreTrustSeal Certified">
           </a>
         </div>
 
@@ -62,7 +62,7 @@
 import { onMounted, watch } from 'vue';
 import { $computed, $ref } from 'vue/macros';
 import { useRouter, useRoute, onBeforeRouteLeave } from 'vue-router';
-import { generalModule, searchModule, resourceModule } from "@/store/modules";
+import { generalModule, searchModule, resourceModule } from '@/store/modules';
 import BLink from '@/component/Base/Link.vue';
 import ResultList from '@/component/Result/List.vue';
 import ResultInfo from '@/component/Result/Info.vue';

@@ -12,10 +12,7 @@
         }"
         @click="selectTab(tab.props.title)"
       >
-        <i
-          class="mr-xs"
-          :class="tab.props.icon"
-        />
+        <i class="mr-xs" :class="tab.props.icon" />
 
         {{ tab.props.title }}
       </li>

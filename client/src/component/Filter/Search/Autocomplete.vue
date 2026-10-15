@@ -1,33 +1,18 @@
 <template>
-  <div
-    v-if="autocomplete && updateComponents !== -1"
-    class="left-0 w-full bg-white top-full z-20 text-left"
-    :class="{ absolute }"
-  >
+  <div v-if="autocomplete && updateComponents !== -1" class="left-0 w-full bg-white top-full z-20 text-left" :class="{ absolute }">
     <template v-if="Array.isArray(autocomplete.hits)">
-      <div
-        class="overflow-y-auto max-h-500 border-gray border-base"
-      >
+      <div class="overflow-y-auto max-h-500 border-gray border-base">
         <span
           v-for="(hit, key) in autocomplete.hits"
           :key="key"
           v-on:click.prevent="autocompleteClick($event, hit)"
           class="cursor-pointer block text-black text-md px-md py-sm border-b-base border-gray last:border-b-0 hover:bg-lightGray transition-bg duration-300"
         >
-          <!-- aat subjects -->
           <template v-if="autocompleteType === 'subjects'">
             <i class="fas fa-info-circle text-blue pr-sm transition-color duration-300 hover:text-green"></i>
-            <strong
-              class="pt-xs pb-xs pr-xs inline-block"
-              v-html="getAutoCompleteLabel(hit.label, newSearch)"
-            />
-            <!-- variants -->
+            <strong class="pt-xs pb-xs pr-xs inline-block" v-html="getAutoCompleteLabel(hit.label, newSearch)" />
             <template v-if="getFilteredVariants(hit.variants)?.length">
-              <div
-                v-for="(variant, key) in getFilteredVariants(hit.variants)"
-                :key="key"
-                class="pt-xs pb-xs pr-sm inline-block"
-              >
+              <div v-for="(variant, key) in getFilteredVariants(hit.variants)" :key="key" class="pt-xs pb-xs pr-sm inline-block">
                 <span class="text-midGray pr-xs">/</span>
                 <span v-html="utils.getMarked(utils.sentenceCase(variant.label), newSearch)" />
                 <em class="text-midGray"> ({{ variant.lang }})</em>
@@ -35,14 +20,9 @@
             </template>
           </template>
 
-          <!-- resources -->
           <template v-else>
-            <strong
-              class="py-xs inline-block"
-              v-html="utils.getMarked(hit.label.text, newSearch)"
-            />
+            <strong class="py-xs inline-block" v-html="utils.getMarked(hit.label.text, newSearch)" />
 
-            <!-- fields -->
             <div v-if="hit.fieldHits.length">
               Found in: <em>{{ getFieldHitLabels(hit.fieldHits) }}</em>
             </div>
@@ -50,19 +30,12 @@
         </span>
       </div>
 
-      <div
-        v-if="autocomplete.hasMoreResults"
-        class="bg-red text-white p-sm text-md"
-      >
+      <div v-if="autocomplete.hasMoreResults" class="bg-red text-white p-sm text-md">
         Some options are currently not visible. Use the search field above to narrow down this list.
       </div>
     </template>
 
-    <p
-      v-else
-      class="px-md py-md text-md border-gray border-base"
-      v-html="autocomplete"
-    />
+    <p v-else class="px-md py-md text-md border-gray border-base" v-html="autocomplete" />
   </div>
 </template>
 
@@ -71,7 +44,7 @@ import { watch } from 'vue';
 import { $ref, $computed, $$ } from 'vue/macros';
 import { useRouter } from 'vue-router'
 import utils from '@/utils/utils';
-import { searchModule, aggregationModule } from "@/store/modules";
+import { searchModule, aggregationModule } from '@/store/modules';
 
 const props = withDefaults(defineProps<{
   newSearch: string,
@@ -96,7 +69,7 @@ const getAutoCompleteLabel = (label: string, searchString: any) => {
   if (label) {
     return utils.getMarked(utils.sentenceCase(label), searchString);
   }
-  return '*' + utils.escHtml(searchString) + '*';
+  return '*' + utils.escHtml(utils.ucFirst(searchString).replace(/^\*+/, '').replace(/\*+$/, '')) + '*';
 }
 
 const doAutocomplete = () => {

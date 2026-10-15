@@ -1,16 +1,9 @@
 <template>
-  <div
-    v-show="hasMapData"
-    class="mb-lg absolute left-0 w-full ariadne-map"
-  >
-    <div
-      class="absolute w-full text-center text-white bg-red p-md z-10 transition-opacity duration-300"
-      :class="{ 'opacity-0': !getIsAboveMaxNativeZoom }"
-    >
+  <div v-show="hasMapData" class="mb-lg absolute left-0 w-full ariadne-map">
+    <div class="absolute w-full text-center text-white bg-red p-md z-10 transition-opacity duration-300" :class="{ 'opacity-0': !getIsAboveMaxNativeZoom }">
       Please switch to another map view for a more optimal viewing experience.
     </div>
 
-    <!-- map -->
     <div id="mapWrapper"></div>
   </div>
 </template>
@@ -19,22 +12,17 @@
 import { watch, onMounted, onUnmounted } from 'vue';
 import { $ref, $computed, $$ } from 'vue/macros';
 import { onBeforeRouteLeave } from 'vue-router';
-import { searchModule, generalModule } from "@/store/modules";
-import { LoadingStatus } from "@/store/modules/General";
+import { searchModule, generalModule } from '@/store/modules';
+import { LoadingStatus } from '@/store/modules/General';
 import utils from '@/utils/utils';
 
-import * as L from "leaflet";
-import Geohash from "latlon-geohash";
-import "leaflet.heat";
-import "leaflet.markercluster";
-import "leaflet-draw";
+import L from 'leaflet';
+import Geohash from 'latlon-geohash';
+import 'leaflet.heat';
+import 'leaflet.markercluster';
+import 'leaflet-draw';
 import 'wicket/wicket-leaflet';
 import Wkt from 'wicket';
-
-// typing for available tile layers
-interface tileLayer {
-  [key: string]: L.TileLayer,
-}
 
 let mapObj: any = null;
 let isUnmounted: boolean = false;
@@ -49,13 +37,8 @@ let drawLayer: any = null;
 let currentMapBounds: any = null;
 let first: boolean = true;
 
-// available tile layers
-const allTileLayers: tileLayer = utils.getTileLayers(L, true, true);
-
-// current tile layer
-let currentTileLayer: L.TileLayer = allTileLayers.OSM;
-
-// current map zoom
+const allTileLayers: any = utils.getTileLayers(L, true, true);
+let currentTileLayer: any = allTileLayers.OSM;
 let currentZoom: number = 0;
 
 onMounted(() => setupMapBody());
@@ -200,7 +183,7 @@ const getMarkerPopup = (resource: any): string => {
   let resourceLocationsLatLon = "";
   let resourceLocation = "";
   // @ts-ignore
-  let resourcePage = '<p><a href="'+process.env.ARIADNE_PUBLIC_PATH+'resource/'+ utils.escHtml(resource.id) +'">View resource</a></p>';
+  let resourcePage = '<p><a href="/resource/'+ utils.escHtml(resource.id) +'">View resource</a></p>';
   let publishers = "";
 
   // Resource description

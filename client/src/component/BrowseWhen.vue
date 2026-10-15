@@ -19,10 +19,7 @@
         {{ result.error }}
       </p>
 
-      <div
-        v-else
-        ref="timeline"
-      >
+      <div v-else ref="timeline">
         <filter-time-line :hasLoader="true" />
       </div>
     </section>
@@ -34,8 +31,7 @@ import { watch, onMounted } from 'vue';
 import { $computed } from 'vue/macros';
 import { useRoute, onBeforeRouteLeave } from 'vue-router'
 
-import { generalModule, searchModule } from "@/store/modules";
-import utils from '@/utils/utils';
+import { generalModule, searchModule } from '@/store/modules';
 import FilterList from '@/component/Filter/List.vue';
 import FilterToggleable from '@/component/Filter/Toggleable.vue';
 import FilterTimeLine from '@/component/Filter/TimeLine.vue';

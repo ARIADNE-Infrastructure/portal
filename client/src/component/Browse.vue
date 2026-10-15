@@ -24,9 +24,9 @@
 
 <script setup lang="ts">
 import { $computed } from 'vue/macros';
-import { generalModule } from "@/store/modules";
+import { generalModule } from '@/store/modules';
 import BLink from '@/component/Base/Link.vue';
-import utils from '../utils/utils';
+import utils from '@/utils/utils';
 
 const links = $computed(() => generalModule.getFrontPageLinks);
 const assets: string = $computed(() => generalModule.getAssetsDir);

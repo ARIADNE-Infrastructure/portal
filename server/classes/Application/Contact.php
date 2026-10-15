@@ -22,17 +22,15 @@ class Contact {
     $error = '';
 
     $fromName = strip_tags(trim($_POST['name'] ?? ''));
+    $subject = strip_tags(trim($_POST['subject'] ?? ''));
     $message = strip_tags(trim($_POST['message'] ?? ''));
     $captcha = strip_tags(trim($_POST['captcha'] ?? ''));
-
-    $subject = strip_tags(trim($_POST['subject'] ?? ''));
-    $subject = 'Ariadne Portal - ' . str_replace(["\n", "\r", ':'], '', $subject);
-    if (!$subject) {
-      $subject = 'Mail from Ariadne Portal';
-    }
-
     $fromEmail = filter_var(trim($_POST['email'] ?? ''), FILTER_SANITIZE_EMAIL);
+
     $fromName = str_replace(["\n", "\r", ':'], '', $fromName);
+    $subject = str_replace(["\n", "\r", ':'], '', $subject);
+    $message = str_replace("\n", "\r\n", str_replace("\r", '', $message));
+    $subject = $subject ? sprintf('Ariadne Portal - %s', $subject) : 'Mail from Ariadne Portal';
 
     if (!$fromName) {
       $error = 'Please enter your name';
@@ -84,11 +82,11 @@ class Contact {
    * Send mail through relay
    */
   private function doSendMail ($fromName, $fromEmail, $subject, $message) {
-    $SMTP_HOST      = getenv('SMTP_HOST');
-    $SMTP_PORT      = getenv('SMTP_PORT');
-    $SMTP_CHANNEL   = getenv('SMTP_CHANNEL');
-    $SMTP_USER      = getenv('SMTP_USER');
-    $SMTP_PASS      = getenv('SMTP_PASS');
+    $SMTP_HOST = getenv('SMTP_HOST');
+    $SMTP_PORT = getenv('SMTP_PORT');
+    $SMTP_CHANNEL = getenv('SMTP_CHANNEL');
+    $SMTP_USER = getenv('SMTP_USER');
+    $SMTP_PASS = getenv('SMTP_PASS');
 
     if (!$SMTP_HOST || !$SMTP_PORT || !$SMTP_CHANNEL || !$SMTP_USER || !$SMTP_PASS ) {
       AppSettings::debugLog('ERROR: Missing mandatory environment settings in mail system!');
@@ -104,14 +102,14 @@ class Contact {
 
     try {
       //Server settings
-      // $mail->SMTPDebug = SMTP::DEBUG_SERVER;                // Enable verbose debug output
-      $mail->isSMTP();                                      // Send using SMTP
-      $mail->Host       = $SMTP_HOST;                       // Set the SMTP server to send through
-      $mail->SMTPAuth   = true;                             // Enable SMTP authentication
-      $mail->Username   = $SMTP_USER;                       // SMTP username
-      $mail->Password   = $SMTP_PASS;                       // SMTP password
-      //$mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;   // Enable TLS encryption; `PHPMailer::ENCRYPTION_SMTPS` encouraged
-      $mail->Port       = $SMTP_PORT;                       // TCP port to connect to, use 465 for `PHPMailer::ENCRYPTION_SMTPS` above
+      // $mail->SMTPDebug = SMTP::DEBUG_SERVER; // Enable verbose debug output
+      $mail->isSMTP(); // Send using SMTP
+      $mail->Host = $SMTP_HOST; // Set the SMTP server to send through
+      $mail->SMTPAuth = true; // Enable SMTP authentication
+      $mail->Username = $SMTP_USER; // SMTP username
+      $mail->Password = $SMTP_PASS; // SMTP password
+      //$mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS; // Enable TLS encryption; `PHPMailer::ENCRYPTION_SMTPS` encouraged
+      $mail->Port = $SMTP_PORT; // TCP port to connect to, use 465 for `PHPMailer::ENCRYPTION_SMTPS` above
       $mail->CharSet = 'UTF-8';
 
       //Recipients
@@ -121,9 +119,9 @@ class Contact {
       $mail->addCC($fromEmail);
 
       // Content
-      $mail->isHTML(true);
+      $mail->isHTML(false);
       $mail->Subject = $subject;
-      $mail->Body    = $message;
+      $mail->Body = $message;
       //$mail->AltBody = 'This is the body in plain text for non-HTML mail clients';
 
       $mail->send();

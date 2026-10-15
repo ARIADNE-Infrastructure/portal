@@ -9,7 +9,7 @@ use AAT\AATDescendants;
 class QuerySettings {
   private const AGGS_BUCKET_SIZE = 20;
 
-  public static function getSearchSort() {
+  public static function getSearchSort () {
     return [
       '_score' => ['key' => '_score', 'nested' => null],
       'issued' => ['key' => 'issued', 'nested' => null],
@@ -22,10 +22,9 @@ class QuerySettings {
 
   /**
    * Valid searchable fields with metadata for constructing Elastic querys.
-   * NOTICE: These fields are the only fields allowed to be searchable by user
-   * input in combo with or without q-param.
+   * NOTICE: These fields are the only fields allowed to be searchable by user input in combo with or without q-param.
    */
-  public static function getValidSearchableFields(): array {
+  public static function getValidSearchableFields () {
     return [
       'title' => [
         'fieldPath' => 'title.text^40',
@@ -55,16 +54,13 @@ class QuerySettings {
   }
 
   /**
-   * Match incoming get params to valid filters.
-   * If found, filters are pushed to filter array
+   * Match incoming get params to valid filters. If found, filters are pushed to filter array
    */
-  public static function getFilters($inParams) {
+  public static function getFilters ($inParams) {
     $filters = [];
     // loop all inParams, check if it's a valid filter
     foreach ($inParams as $param => $paramValue) {
-      // filters may be multiple separated by pipe character (|)
       $paramsArr = explode('|', $paramValue);
-
       // cultural periods - POC - Period search
       if ($param === 'culturalPeriods') {
         $filters[] = [
@@ -85,7 +81,6 @@ class QuerySettings {
             ],
           ],
         ];
-
       // others
       } else {
         foreach ($paramsArr as $value) {
@@ -119,7 +114,7 @@ class QuerySettings {
   /**
    * Get filter query metadata
    */
-  private static function getValidFilter($filterName, $filterValue) {
+  private static function getValidFilter ($filterName, $filterValue) {
     $validFilters = [
       'bbox' => [
         'fieldPath' => 'temporal',
@@ -212,7 +207,7 @@ class QuerySettings {
   /**
    * Aggregations
    */
-  public static function getSearchAggregations() {
+  public static function getSearchAggregations () {
     return [
       'ariadneSubject' => [
         'terms' => [
@@ -223,7 +218,7 @@ class QuerySettings {
       'derivedSubject' => [
         'terms' => [
           'field' => 'derivedSubject.prefLabel.raw',
-          'size' => self::AGGS_BUCKET_SIZE
+          'size' => min(max(intval($_GET['aggSize'] ?? 0), self::AGGS_BUCKET_SIZE), 50)
         ]
       ],
       'contributor' => [
@@ -293,9 +288,8 @@ class QuerySettings {
 
   /**
    * Get filters for query for bbox param in $_GET
-   *
    */
-  private static function getBoundingboxFilter() {
+  private static function getBoundingboxFilter () {
     if (isset($_GET['bbox'])) {
       $bbox = explode(',', $_GET['bbox']);
       // Geopoints
@@ -318,11 +312,9 @@ class QuerySettings {
           ]
         ]
       ];
-
-      // Possible Geo shapes nested query
-      // topLeft.lon, topLeft.lat, bottomRight.lon,bottomRight.lat
+      // Possible Geo shapes nested query - topLeft.lon, topLeft.lat, bottomRight.lon,bottomRight.lat
       $possibleGeoShapes = ['polygon','boundingbox'];
-      foreach($possibleGeoShapes as $geoShape) {
+      foreach ($possibleGeoShapes as $geoShape) {
         $boundingBoxFilters[] = [
           'nested' => [
             'path' => 'spatial',
@@ -352,14 +344,12 @@ class QuerySettings {
       return $boundingBoxFilters;
     }
     return [];
-
   }
-
 
   /**
    * Get AAT term descendants for given id from OpenSearch index
    */
-  private static function getDerivedSubjectDescendats($filterName, $term) {
+  private static function getDerivedSubjectDescendats ($filterName, $term) {
     if ($filterName === 'derivedSubject') {
       // get descendants from AAT-descendats index.
       $aat = new AATDescendants();

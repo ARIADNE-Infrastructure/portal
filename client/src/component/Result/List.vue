@@ -10,50 +10,32 @@
       No results found
     </p>
     <div v-else>
-      <div
-        v-for="(res, key) in result.hits"
-        v-bind:key="key"
-        class="relative"
+      <div v-for="(res, key) in result.hits" v-bind:key="key" class="relative overflow-y-hidden"
       >
-        <!-- icon -->
+        <!-- icons -->
         <div class="absolute left-md top-base flex flex-col">
-          <help-tooltip
-            v-if="getResourceTypeName(res)"
-            :title="getResourceTypeName(res)"
-            :isCenter="false"
-            left="3rem"
-          >
-            <b-link
-              :to="`/resource/${ res.id }`"
-              class="leading-0"
-            >
-              <img
-                :src="getResourceIcon(res)"
-                alt="icon"
-                width="35"
-                height="35"
-              >
+          <help-tooltip v-if="getResourceTypeName(res)" :title="getResourceTypeName(res)" :isCenter="false" left="3rem">
+            <b-link :to="`/resource/${ res.id }`" class="leading-0 mb-sm">
+              <img :src="getResourceIcon(res)" alt="icon" width="35" height="35" class="backface-hidden">
             </b-link>
           </help-tooltip>
 
-          <help-tooltip
-            v-if="getIsCtsCertified(res)"
-            title="CoreTrustSeal Certified"
-            :isCenter="false"
-            top="1rem"
-            left="2.5rem"
-          >
-            <a
-              href="https://www.coretrustseal.org/"
-              target="_blank"
-              class="mt-base w-2x h-2x"
-            >
-              <img
-                :src="`${ assets }/CTS-logo.png`"
-                alt="CoreTrustSeal Certified"
-                class="w-full"
-              >
+          <help-tooltip v-if="getIsCtsCertified(res)" title="CoreTrustSeal Certified" :isCenter="false" top="1rem" left="2.5rem">
+            <a href="https://www.coretrustseal.org/" target="_blank" class="mt-sm w-2x h-2x">
+              <img :src="`${ assets }/resource/cts.png`" alt="CoreTrustSeal Certified" class="w-full backface-hidden">
             </a>
+          </help-tooltip>
+
+          <help-tooltip v-if="hasIiifUrls(res)" title="Has iiif images" :isCenter="false" top="1rem" left="2.5rem">
+            <span class="mt-sm w-2x h-2x grayscale hover:grayscale-0 transition-all duration-300" style="transform:scale(0.7);">
+              <img :src="`${ assets }/resource/iiif.png`" alt="Iiif" class="w-full backface-hidden">
+            </span>
+          </help-tooltip>
+
+          <help-tooltip v-if="hasObjectUrls(res)" title="Has 3d objects" :isCenter="false" top="1rem" left="2.5rem">
+            <span class="mt-sm w-2x h-2x grayscale hover:grayscale-0 transition-all duration-300">
+              <img :src="`${ assets }/resource/3d.png`" alt="has 3d data" class="w-full backface-hidden">
+            </span>
           </help-tooltip>
         </div>
 
@@ -74,27 +56,18 @@
                 :src="getPrimaryImage(res.data)"
                 class="backface-hidden transition-filter duration-300 grayscale group-hover:grayscale-0"
                 style="max-width:100px;max-height:60px;transform:translateZ(0)"
-              />
+              >
             </div>
 
             <!-- description -->
-            <div
-              v-if="!!res.data.description"
-              class="mb-base text-mmd"
-            >
+            <div v-if="!!res.data.description" class="mb-base text-mmd">
               <p v-html="getDescription(res.data)"></p>
             </div>
 
+            <!-- aggregations -->
             <div>
-              <!-- aggregations -->
-              <div
-                v-for="(agg, key) in getAggregations(res.data)"
-                :key="key"
-              >
-                <div
-                  v-if="agg && agg.data"
-                  class="text-mmd"
-                >
+              <div v-for="(agg, key) in getAggregations(res.data)" :key="key">
+                <div v-if="agg && agg.data" class="text-mmd">
                   <b>{{ getAggResultTitle(agg.id) }}</b>:
                   <span v-html="agg.data"></span>
                 </div>
@@ -112,14 +85,14 @@
 
 <script setup lang="ts">
 import { $computed, $ref } from 'vue/macros';
-import { generalModule, searchModule, aggregationModule, resourceModule } from "@/store/modules";
+import { generalModule, searchModule, aggregationModule, resourceModule } from '@/store/modules';
 
 // base & utils
 import utils from '@/utils/utils';
 import BLink from '@/component/Base/Link.vue';
 
 // general
-import HelpTooltip from '@/component/Help/Tooltip.vue';
+import HelpTooltip from '@/component/Base/Tooltip.vue';
 
 const params = $computed(() => searchModule.getParams);
 const result = $computed(() => searchModule.getResult);
@@ -151,6 +124,14 @@ const getResourceIcon = (item: any): string => {
 
 const getIsCtsCertified = (item: any): boolean => {
   return resourceModule.getIsCtsCertified(item.data);
+}
+
+const hasIiifUrls = (item: any): boolean => {
+  return resourceModule.getIiifUrls(item.data).length > 0;
+}
+
+const hasObjectUrls = (item: any): boolean => {
+  return resourceModule.get3dObjectUrls(item.data).length > 0;
 }
 
 const getAggregations = (data: any): Array<any> => {

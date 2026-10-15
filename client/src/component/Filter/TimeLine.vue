@@ -4,29 +4,12 @@
       No results found
     </p>
 
-    <div
-      v-show="title || hasChartData"
-      class="w-max-full relative"
-    >
+    <div v-show="title || hasChartData" class="w-max-full relative">
       <div :class="{ 'mb-lg border-base border-gray': title }">
         <div v-if="title" class="bg-lightGray items-center p-sm flex justify-between">
           <span class="text-md">{{ title }}</span>
 
           <div class="flex items-center">
-            <!-- a test to disable search functionality from the sidebar version, similar to minimap -->
-
-            <!-- <help-tooltip -->
-            <!--   v-if="isZoomed" -->
-            <!--   class="mr-sm" -->
-            <!--   top="-.25rem" -->
-            <!--   right="1.75rem" -->
-            <!--   :title="`Search range: ${ getSearchRange() }`" -->
-            <!-- > -->
-            <!--   <i class="fas fa-search text-blue mr-sm transition-color cursor-pointer duration-300 hover:text-green" -->
-            <!--     @click.prevent="navigateToRange('/search')"> -->
-            <!--   </i> -->
-            <!-- </help-tooltip> -->
-
             <help-tooltip title="Hold shift and drag a selection to search in time range" top="-3rem">
               <i class="fas fa-info-circle text-yellow text-lg mr-md"></i>
             </help-tooltip>
@@ -41,15 +24,9 @@
           </div>
         </div>
         <div v-else>
-          <div
-            v-if="!isLoading"
-            class="absolute top-2xl right-0 shadow-full z-10"
-          >
+          <div v-if="!isLoading" class="absolute top-2xl right-0 shadow-full z-10">
             <div class="text-center">
-              <div
-                v-if="searchResult.error"
-                class="bg-white p-md text-mmd border-b-base border-red text-red text-mmd"
-              >
+              <div v-if="searchResult.error" class="bg-white p-md text-mmd border-b-base border-red text-red text-mmd">
                 {{ searchResult.error}}
               </div>
 
@@ -57,10 +34,7 @@
                 Range: {{ getSearchRange() }}
               </div>
 
-              <div
-                class="bg-yellow py-md px-base text-mmd text-white cursor-pointer hover:bg-green transition-color duration-300"
-                @click="navigateToRange('/search')"
-              >
+              <div class="bg-yellow py-md px-base text-mmd text-white cursor-pointer hover:bg-green transition-color duration-300" @click="navigateToRange('/search')">
                 <i class="fas fa-search mr-sm"></i>
                 Display as search result
               </div>
@@ -74,19 +48,13 @@
             :id="timelineId"
             :class="{ 'pr-sm pt-md': title }"
           />
-          <div
-            class="absolute top-0 left-0 w-full h-full transition-opacity duration-300 cursor-default flex justify-center items-center" :class="isOnlyLoadingTimeline && hasChartData ? 'z-1 opacity-100' : 'z-neg10 opacity-0'">
+          <div class="absolute top-0 left-0 w-full h-full transition-opacity duration-300 cursor-default flex justify-center items-center" :class="isOnlyLoadingTimeline && hasChartData ? 'z-1 opacity-100' : 'z-neg10 opacity-0'">
             <i class="fas fa-spinner fa-spin mr-sm text-2x text-darkGray"></i>
           </div>
         </div>
 
-        <filter-years-and-periods
-          v-if="title"
-          class="p-md pt-lg"
-        />
-
+        <filter-years-and-periods v-if="title" class="p-md pt-lg" />
       </div>
-
 
     </div>
   </div>
@@ -95,12 +63,12 @@
 <script setup lang="ts">
 import { watch, onMounted, onUnmounted } from 'vue';
 import { $ref, $computed, $$ } from 'vue/macros'
-import { generalModule, searchModule } from "@/store/modules";
+import { generalModule, searchModule } from '@/store/modules';
 import utils from '@/utils/utils';
 import Chart from 'chart.js';
 import 'chartjs-plugin-zoom';
-import '@/store/modules/TimeLine/chartjs-plugin-dragzone.js';
-import HelpTooltip from '@/component/Help/Tooltip.vue';
+import '@/store/modules/static/timeline.js';
+import HelpTooltip from '@/component/Base/Tooltip.vue';
 import FilterYearsAndPeriods from '@/component/Filter/YearsAndPeriods.vue';
 
 const props = defineProps<{
@@ -218,6 +186,10 @@ const setTimeLine = () => {
         },
         onResize: () => {
           chart.data = getData(buckets);
+          if (chart.options?.plugins?.zoom?.zoom) {
+            chart.options.plugins.zoom.zoom.enabled = zoomEnabled();
+            chart.options.plugins.zoom.pan.enabled = zoomEnabled();
+          }
         },
         plugins: {
           dragzone: {
@@ -247,7 +219,7 @@ const setTimeLine = () => {
           },
           zoom: {
             pan: {
-              enabled: !utils.isMobile() && !props.title,
+              enabled: zoomEnabled(),
               mode: () => isDragging ? '' : 'x',
               speed: 10,
               threshold: 10,
@@ -256,7 +228,7 @@ const setTimeLine = () => {
               }
             },
             zoom: {
-              enabled: !utils.isMobile() && !props.title,
+              enabled: zoomEnabled(),
               drag: false,
               mode: 'x',
               speed: 1,
@@ -272,6 +244,10 @@ const setTimeLine = () => {
     });
     hasChartData = true;
   }
+}
+
+const zoomEnabled = (): boolean => {
+  return !generalModule.isMobile() && !props.title;
 }
 
 const getFormatted = (val: string): string => {

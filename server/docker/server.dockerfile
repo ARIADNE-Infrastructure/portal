@@ -1,4 +1,4 @@
-FROM php:8.4-apache
+FROM php:8.5-apache
 
 LABEL maintainer="SND <team-it@snd.gu.se>"
 
@@ -10,9 +10,6 @@ RUN apt-get update && apt-get install -y \
     wget \
     zip \
     unzip
-
-# Install PHP extensions.
-RUN docker-php-ext-install opcache
 
 # Copy opcache config.
 COPY /server/docker/opcache/opcache.ini /usr/local/etc/php/conf.d/

@@ -1,9 +1,6 @@
 <template>
   <div>
-    <section
-      v-if="collection?.hits?.length && collection.total"
-      :class="sectionClass"
-    >
+    <section v-if="collection?.hits?.length && collection.total" :class="sectionClass">
       <h3 class="text-lg font-bold mb-lg">
         <i class="fas fa-copy mr-sm"></i>
         Resource has {{ collection.total }} {{ collection.total === 1 ? 'record' : 'records' }}
@@ -26,10 +23,7 @@
       </b-link>
     </section>
 
-    <section
-      v-if="resource.isAboutResource && resource.isAboutResource.length"
-      :class="sectionClass"
-    >
+    <section v-if="resource.isAboutResource && resource.isAboutResource.length" :class="sectionClass">
       <h3 class="text-lg font-bold mb-lg">
         <i class="fas fa-copy mr-sm" />
         Resource is about
@@ -44,10 +38,7 @@
       </resource-filtered-items>
     </section>
 
-    <section
-      v-if="resource.partOf?.length"
-      :class="sectionClass"
-    >
+    <section v-if="resource.partOf?.length" :class="sectionClass">
       <h3 class="text-lg font-bold mb-lg">
         <i class="fas fa-copy mr-sm"></i>
         Resource is part of
@@ -81,28 +72,13 @@
       </p>
 
       <div v-if="resource.similar?.length">
-        <div
-          v-for="(similar, key) in getTitleSorted(resource.similar)" :key="key"
-          class="mb-sm"
-        >
-          <b-link
-            :to="'/resource/' + encodeURIComponent(similar.id)"
-          >
+        <div v-for="(similar, key) in getTitleSorted(resource.similar)" :key="key" class="mb-sm">
+          <b-link :to="'/resource/' + encodeURIComponent(similar.id)">
             <div class="flex items-center mb-md">
               <div class="shrink-0">
-                <help-tooltip
-                  :title="getResourceTypeName(similar)"
-                  class="mr-sm"
-                  top="0"
-                  left="2rem"
-                >
+                <help-tooltip :title="getResourceTypeName(similar)" class="mr-sm" top="0" left="2rem">
                   <!-- style in img is for safari bug -->
-                  <img
-                    :src="getResourceIcon(similar)"
-                    style="width:20px;height:20px"
-                    alt="icon"
-                    width="20"
-                    height="20">
+                  <img :src="getResourceIcon(similar)" style="width:20px;height:20px" alt="icon" width="20" height="20">
                 </help-tooltip>
               </div>
 
@@ -115,16 +91,28 @@
         No similar resources found.
       </p>
     </section>
+
+    <section :class="sectionClass + ' pt-none lg:hidden'">
+      <div>
+        <h3 class="text-lg font-bold mb-lg">
+          <i class="fas fa-question-circle mr-sm"></i>
+          About
+        </h3>
+        <p>
+          More about the resource information. See the <b-link href="https://ariadne-infrastructure.github.io/docs/Portal_User_Guide/Section-5_Resources" target="_blank" class="text-blue transition-colors duration-300 hover:text-darkGray hover:underline">Portal User Guide</b-link> for further information.
+        </p>
+      </div>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
 import { onUnmounted } from 'vue';
 import { $computed } from 'vue/macros';
-import { resourceModule } from "@/store/modules";
+import { resourceModule } from '@/store/modules';
 import utils from '@/utils/utils';
 import BLink from '@/component/Base/Link.vue';
-import HelpTooltip from '@/component/Help/Tooltip.vue';
+import HelpTooltip from '@/component/Base/Tooltip.vue';
 import ResourceFilteredItems from './FilteredItems.vue';
 
 defineProps<{

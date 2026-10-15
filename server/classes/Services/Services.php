@@ -70,12 +70,12 @@ class Services {
         if (empty($data['id']) || $data['id'] <= 0) {
           $result = $client->search([
             'index' => $index,
-            'body'  => [
+            'body' => [
               'size' => 10000,
               '_source' => ['id'],
             ],
           ]);
-          $data['id'] = max(array_map(function ($r) { return $r['_source']['id']; }, $result['hits']['hits'])) + 1;
+          $data['id'] = max(array_map(fn($r) => $r['_source']['id'], $result['hits']['hits'])) + 1;
         }
         // do the update
         $client->index([

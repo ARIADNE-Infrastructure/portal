@@ -114,7 +114,7 @@
 import { onMounted, nextTick, watch } from 'vue';
 import { $computed } from 'vue/macros';
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router'
-import { searchModule, generalModule, subjectModule } from "@/store/modules";
+import { searchModule, generalModule, subjectModule } from '@/store/modules';
 import ResourceFilteredItems from '@/component/Resource/FilteredItems.vue';
 import ResultList from '@/component/Result/List.vue';
 import ResultInfo from '@/component/Result/Info.vue';

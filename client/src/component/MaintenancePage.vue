@@ -12,8 +12,3 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import BLink from '@/component/Base/Link.vue';
-import FilterSearch from '@/component/Filter/Search.vue';
-</script>

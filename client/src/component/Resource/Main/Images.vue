@@ -1,5 +1,5 @@
 <template>
-  <div v-if="isValidating || validDigitalImages.length">
+  <div v-if="(isValidating || displayDigitalImages.length) && !stopped">
     <h3 class="text-lg font-bold mb-lg">
       <i class="far fa-image mr-sm"></i> Images
     </h3>
@@ -10,17 +10,14 @@
     </div>
     <div v-else>
       <!-- slider -->
-      <carousel
-        :items-to-show="Math.min(validDigitalImages.length, amountToShow)"
-        :wrapAround="validDigitalImages.length > amountToShow"
-      >
-        <slide v-for="(url, key) in validDigitalImages" :key="key">
+      <carousel :items-to-show="Math.min(displayDigitalImages.length, amountToShow)" :wrapAround="displayDigitalImages.length > amountToShow">
+        <slide v-for="(url, key) in displayDigitalImages" :key="key">
           <div class="cursor-pointer hover:opacity-80 duration-300 px-sm pb-md" @click.prevent="activeUrl = url">
             <img :src="url" class="max-w-full" style="max-height: 350px">
           </div>
         </slide>
         <template #addons>
-          <div v-if="validDigitalImages.length > amountToShow">
+          <div v-if="displayDigitalImages.length > amountToShow">
             <navigation />
             <pagination />
           </div>
@@ -33,7 +30,7 @@
         :class="activeUrl ? 'flex' : 'hidden'"
         @click="activeUrl = ''"
       >
-        <img v-if="activeUrl" :src="activeUrl" class="max-w-full max-h-full" />
+        <img v-if="activeUrl" :src="activeUrl" class="max-w-full max-h-full">
       </div>
     </div>
   </div>
@@ -45,17 +42,19 @@ import { watch } from 'vue';
 import { $computed, $ref, $$ } from 'vue/macros';
 import { onBeforeRouteLeave } from 'vue-router'
 import { Carousel, Slide, Pagination, Navigation } from 'vue3-carousel';
-import { generalModule, resourceModule } from "@/store/modules";
-import utils from '@/utils/utils';
+import { generalModule, resourceModule } from '@/store/modules';
 
 const emit = defineEmits(['error']);
 const window = $computed(() => generalModule.getWindow);
 const resource = $computed(() => resourceModule.getResource);
 const digitalImages: Array<string> = $computed(() => resourceModule.getDigitalImages(resource));
-let amountToShow: number = $ref(utils.isMobile() ? 1 : 3);
+let amountToShow: number = $ref(generalModule.isMobile() ? 1 : 3);
 let validDigitalImages: Array<string> = $ref([]);
+let filteredDigitalImages: Array<string> = $ref([]);
+let displayDigitalImages: Array<string> = $ref([]);
 let isValidating: boolean = $ref(true);
 let activeUrl: string = $ref('');
+let stopped: boolean = false;
 
 // validates all images before use
 let count = 0;
@@ -64,21 +63,29 @@ digitalImages.forEach((url: string, index: number) => {
   const next = () => {
     img.onload = null;
     img.onerror = null;
-    if (++count >= digitalImages.length) {
-      validDigitalImages = validDigitalImages.filter((url: string) => url);
+    if ((++count >= digitalImages.length || filteredDigitalImages.length === 3) && !stopped) {
+      displayDigitalImages = filteredDigitalImages.slice();
       isValidating = false;
-      emit('error', !validDigitalImages.length);
+      if (count >= digitalImages.length) {
+        emit('error', !displayDigitalImages.length);
+      }
     }
   }
   img.onload = () => {
     validDigitalImages[index] = url;
+    filteredDigitalImages = validDigitalImages.filter((url: string) => url);
     next();
   }
   img.onerror = next;
   img.src = url;
 });
 
-onBeforeRouteLeave(watch($$(window), () => amountToShow = utils.isMobile() ? 1 : 3));
+const unwatch = watch($$(window), () => amountToShow = generalModule.isMobile() ? 1 : 3);
+
+onBeforeRouteLeave(() => {
+  stopped = true;
+  unwatch();
+});
 </script>
 
 <style>

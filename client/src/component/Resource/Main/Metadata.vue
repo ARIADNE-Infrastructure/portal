@@ -31,9 +31,9 @@
     </div>
 
     <div v-if="resource.language && utils.getLanguage(resource.language)" :class="itemClass">
-        <b :class="bClass">Language:</b>
-        <i class="fas fa-globe mr-xs"></i>
-        {{ utils.getLanguage(resource.language) }}
+      <b :class="bClass">Language:</b>
+      <i class="fas fa-globe mr-xs"></i>
+      {{ utils.getLanguage(resource.language) }}
     </div>
 
     <resource-filtered-items
@@ -51,14 +51,7 @@
       <template v-slot="{ item }">
         <b-link :to="utils.paramsToString('/search/', { ariadneSubject: item.prefLabel })">
           <span class="relative">
-            <img
-              :src="getResourceIcon(item)"
-              style="position:absolute;top:-3px;left:0"
-              class="mr-sm"
-              alt="icon"
-              width="20"
-              height="20"
-            />
+            <img :src="getResourceIcon(item)" style="position:absolute;top:-3px;left:0" class="mr-sm backface-hidden" alt="icon" width="20" height="20">
             <span class="ml-2x">
               {{ utils.sentenceCase(item.prefLabel) }}
             </span>
@@ -278,10 +271,10 @@
 
 <script setup lang="ts">
 import { $computed } from 'vue/macros';
-import { generalModule, resourceModule } from "@/store/modules";
+import { generalModule, resourceModule } from '@/store/modules';
 import utils from '@/utils/utils';
 import BLink from '@/component/Base/Link.vue';
-import HelpTooltip from '@/component/Help/Tooltip.vue';
+import HelpTooltip from '@/component/Base/Tooltip.vue';
 import ResourceFilteredItems from '../FilteredItems.vue';
 
 defineProps<{

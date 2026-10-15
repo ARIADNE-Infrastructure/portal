@@ -4,10 +4,13 @@ namespace Elastic;
 
 class Utils {
   /**
-   * Escape lucene special chars
+   * Escapes lucene special chars
    */
-  public static function escapeLuceneValue ($str, $slashes = true) {
-    $lucene = '<>{}[]=&|!^?\\' . ($slashes ? '/' : '');
+  public static function escapeLuceneValue ($str, $slashes = true, $allowed = null) {
+    $lucene = '<>{}[]=&!^?\\' . ($slashes ? '/' : '');
+    if ($allowed) {
+      $lucene = str_replace($allowed, '', $lucene);
+    }
     $str = str_replace(str_split($lucene), ' ', $str);
     return trim(preg_replace('/\s+/', ' ', $str));
   }
@@ -36,7 +39,7 @@ class Utils {
   /**
    * Recursive array to xml
    */
-  private static function recordToXml ($arr, &$xml){
+  private static function recordToXml ($arr, &$xml) {
     foreach ($arr as $key => $val) {
       if (is_numeric($key)) {
         $key = 'item';

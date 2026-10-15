@@ -37,10 +37,7 @@
 import { watch } from 'vue';
 import { $computed } from 'vue/macros';
 import { useRoute, onBeforeRouteLeave } from 'vue-router'
-import { generalModule, searchModule } from "@/store/modules";
-
-// base & utils
-import utils from '@/utils/utils';
+import { generalModule, searchModule } from '@/store/modules';
 
 // general
 import FilterList from '@/component/Filter/List.vue';
@@ -77,7 +74,7 @@ const setMeta = () => {
 
 const unwatch = watch(route, async (path: any) => {
   if (first) {
-    searchModule.actionResetResultState();
+    searchModule.resetResultState();
     first = false;
   }
   await searchModule.setSearch({ fromRoute: true });

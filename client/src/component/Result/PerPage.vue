@@ -15,7 +15,7 @@
 
 <script setup lang="ts">
 import { $computed } from 'vue/macros';
-import { searchModule } from "@/store/modules";
+import { searchModule } from '@/store/modules';
 import BSelect from '@/component/Base/Select.vue';
 
 const options = $computed(() => searchModule.getPerPageOptions);

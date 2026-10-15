@@ -33,7 +33,7 @@ class AATConcepts {
   /**
    * Constructor
    */
-  public function __construct() {
+  public function __construct () {
     $this->elasticEnv = AppSettings::getSettingsEnv();
     $this->client = Query::instance()->getClient();
     $this->action();
@@ -43,7 +43,7 @@ class AATConcepts {
    * Main function.
    * Read files, and PUT to existing subjectIndex.
    */
-  public function action() {
+  public function action () {
     if (!is_dir($this->dataFolder)) {
       die('No data folder exists.');
     }
@@ -91,7 +91,7 @@ class AATConcepts {
   /**
    * Index JSON content to OpenSearch index
    */
-  private function indexAATConcept($concept) {
+  private function indexAATConcept ($concept) {
     $concept = $concept['_source'];
 
     $doc = [

@@ -11,8 +11,8 @@
           <h3 class="text-2x mb-md">Client</h3>
           <i class="fa fa-laptop text-white-50 text-3x" style="font-size: 100px" />
 
-          <i class="fa fa-arrows-alt-h absolute text-white text-3x" style="right: -1.3rem; top: calc(50% - 3rem); filter:drop-shadow(2px -3px 1px rgba(0, 0, 0, 0.1)" />
-          <i class="fa fa-cloud absolute text-white text-2x" style="right: -1.1rem; top: calc(50% - 5rem); filter:drop-shadow(2px -3px 1px rgba(0, 0, 0, 0.1)" />
+          <i class="fa fa-arrows-alt-h absolute text-white text-3x" style="right: -1.3rem; top: calc(50% - 3rem); filter:drop-shadow(2px -3px 1px rgba(0, 0, 0, 0.1))" />
+          <i class="fa fa-cloud absolute text-white text-2x" style="right: -1.1rem; top: calc(50% - 5rem); filter:drop-shadow(2px -3px 1px rgba(0, 0, 0, 0.1))" />
         </div>
       </div>
 
@@ -43,8 +43,8 @@
 
           <div class="absolute text-white-50 text-mmd" style="top: -1.2rem; right: -2rem">(Hosted by D4Science)</div>
 
-          <i class="fa fa-arrows-alt-h absolute text-white text-3x" style="right: -2.3rem; top: calc(50% - 3rem); filter:drop-shadow(2px -3px 1px rgba(0, 0, 0, 0.1)" />
-          <i class="fa fa-lock-open absolute text-white text-2x" style="right: -2.2rem; top: calc(50% - 5rem); filter:drop-shadow(2px -3px 1px rgba(0, 0, 0, 0.1)" />
+          <i class="fa fa-arrows-alt-h absolute text-white text-3x" style="right: -2.3rem; top: calc(50% - 3rem); filter:drop-shadow(2px -3px 1px rgba(0, 0, 0, 0.1))" />
+          <i class="fa fa-lock-open absolute text-white text-2x" style="right: -2.2rem; top: calc(50% - 5rem); filter:drop-shadow(2px -3px 1px rgba(0, 0, 0, 0.1))" />
         </div>
       </div>
 

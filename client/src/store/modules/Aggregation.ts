@@ -1,13 +1,7 @@
-import axios from 'axios';
 import utils from '@/utils/utils';
 import { SearchModule } from './Search';
-import { PeriodsModule } from "./Periods";
-import { titles, descriptions, resultTitles, types } from './Aggregation/static';
-
-export interface iKeyVal {
-  key: string,
-  val: string,
-}
+import { PeriodsModule } from './Periods';
+import { titles, descriptions, resultTitles, types } from './static/aggregation';
 
 export class AggregationModule {
   searchModule: SearchModule;
@@ -18,12 +12,12 @@ export class AggregationModule {
   resultTitles: any = resultTitles;
   types: any[] = types;
 
-  constructor(searchModule: SearchModule, periodsModule: PeriodsModule) {
+  constructor (searchModule: SearchModule, periodsModule: PeriodsModule) {
     this.searchModule = searchModule;
     this.periodsModule = periodsModule;
   }
 
-  async setSearch(payload: any) {
+  async setSearch (payload: any) {
     if (payload.value.search || payload.value.size) {
       const searchParams = this.searchModule.getParams;
       const params = { ...{ filterQuery: payload.value.search?.toLowerCase().replace(/\-/g, ' '), filterName: payload.id }, ...searchParams };
@@ -36,45 +30,34 @@ export class AggregationModule {
       if (params.ariadneSubject?.includes('Dating')) {
         params.ariadneSubject = params.ariadneSubject.replace('Dating', 'Date')
       }
-      const url = process.env.apiUrl + '/autocompleteFilter';
 
-      try {
-        const reqId = ++this.searchModule.reqMap.auto;
-        const res = await axios.get(utils.paramsToString(url, params));
-        if (payload.value.search && !this.options[payload.id]?.search) {
-          return;
+      const reqId = ++this.searchModule.reqMap.auto;
+      const res = await utils.request('/autocompleteFilter', params);
+      if (payload.value.search && !this.options[payload.id]?.search) {
+        return;
+      }
+      let data = res.data?.filtered_agg;
+      if (utils.objectIsNotEmpty(data)) {
+        data.buckets?.forEach(b => {
+          if (b?.key?.toLowerCase() === 'date') {
+            b.key = 'Dating';
+          }
+        });
+        if ((params.filterName === 'temporalRegion' || params.filterName === 'culturalPeriods') && data.buckets) {
+          data.buckets = await this.periodsModule.getMissingBuckets({ key: params.filterName, buckets: data.buckets });
         }
-        let data = res?.data?.filtered_agg;
-        if (utils.objectIsNotEmpty(data)) {
-          data.buckets?.forEach(b => {
-            if (b?.key?.toLowerCase() === 'date') {
-              b.key = 'Dating';
-            }
-          });
-          if ((params.filterName === 'temporalRegion' || params.filterName === 'culturalPeriods') && data.buckets) {
-            data.buckets = await this.periodsModule.getMissingBuckets({ key: params.filterName, buckets: data.buckets });
-          }
-          const value = { ...payload.value, ...{ data } };
-          if (reqId === this.searchModule.reqMap.auto) {
-            this.updateOptions({ id: payload.id, value, fromSearch: true });
-          }
-          if (params.filterName === 'culturalPeriods' && Array.isArray(data.buckets)) {
-            this.periodsModule.updateCachedPeriods(data.buckets)
-          }
+        const value = { ...payload.value, ...{ data } };
+        if (reqId === this.searchModule.reqMap.auto) {
+          this.setOptions({ id: payload.id, value, fromSearch: true });
         }
-      } catch (ex) {}
+        if (params.filterName === 'culturalPeriods' && Array.isArray(data.buckets)) {
+          this.periodsModule.updateCachedPeriods(data.buckets)
+        }
+      }
     }
   }
 
-  setOptionsToDefault() {
-    this.clearOptions();
-  }
-
-  setOptions(payload: any) {
-    this.updateOptions(payload);
-  }
-
-  setActive(payload: any) {
+  setActive (payload: any) {
     const params: any = this.searchModule.getParams;
     let { key, value, add } = payload;
     const origValue = value
@@ -119,7 +102,7 @@ export class AggregationModule {
     this.searchModule.setSearch(data);
   }
 
-  clearFilterOptions(keep?: string) {
+  clearFilterOptions (keep?: string) {
     for (let key in this.descriptions) {
       if (this.options[key]) {
         let data = {};
@@ -141,13 +124,13 @@ export class AggregationModule {
         if (search) {
           this.setSearch(payload);
         } else {
-          this.updateOptions(payload);
+          this.setOptions(payload);
         }
       }
     }
   }
 
-  updateOptions(payload: any) {
+  setOptions (payload: any) {
     const { id, value, fromSearch } = payload;
     if (fromSearch) {
       value.search = this.options[id]?.search || value.search;
@@ -155,45 +138,58 @@ export class AggregationModule {
     this.options[id] = value
   }
 
-  clearOptions() {
+  clearOptions () {
     this.options = {};
   }
 
-  get getTitles(): any {
+  getResultTitle (key: string) {
+    return this.resultTitles[key] || utils.sentenceCase(utils.splitCase(key));
+  }
+
+  getTitle (key: string) {
+    return this.titles[key] || utils.sentenceCase(utils.splitCase(key));
+  }
+
+  getDescription (key: string) {
+    return this.descriptions[key] || '';
+  }
+
+  getAnyActive (key: string, items: string[]) {
+    if (!items) {
+      return false;
+    }
+    return items.some((item: any) => this.getIsActive(key, item.key));
+  }
+
+  getIsActive (key: string, bucketKey: string) {
+    const params = this.searchModule.getParams;
+
+    if (params[key]) {
+      return params[key].split('|').some((k: any) => {
+        return String(k || '').toLowerCase() === String(bucketKey || '').toLowerCase();
+      });
+    }
+
+    return false;
+  }
+
+  get getTitles (): any {
     return this.titles;
   }
 
-  get getTypes(): any[] {
+  get getTypes (): any[] {
     return this.types;
   }
 
-  get hasAggs(): boolean {
+  get hasAggs (): boolean {
     return utils.objectIsNotEmpty(this.searchModule.getAggsResult.aggs);
   }
 
-  get getResultTitle() {
-    return (key: string) => {
-      return this.resultTitles[key] || utils.sentenceCase(utils.splitCase(key));
-    }
-  }
-
-  get getTitle() {
-    return (key: string) => {
-      return this.titles[key] || utils.sentenceCase(utils.splitCase(key));
-    }
-  }
-
-  get getDescription() {
-    return (key: string) => {
-      return this.descriptions[key] || '';
-    }
-  }
-
-  get getDescriptions() {
+  get getDescriptions () {
     return this.descriptions;
   }
 
-  get getSorted() {
+  get getSorted () {
     const startOrder = [
       'ariadneSubject',
       'derivedSubject',
@@ -222,39 +218,15 @@ export class AggregationModule {
     return sorted;
   }
 
-  get getAnyActive() {
-    return (key: string, items: string[]) => {
-      if (!items) {
-        return false;
-      }
-
-      return items.some((item: any) => this.getIsActive(key, item.key));
-    }
-  }
-
-  get getIsActive() {
-    return (key: string, bucketKey: string) => {
-      const params = this.searchModule.getParams;
-
-      if (params[key]) {
-        return params[key].split('|').some((k: any) => {
-          return String(k || '').toLowerCase() === String(bucketKey || '').toLowerCase();
-        });
-      }
-
-      return false;
-    }
-  }
-
-  get getOptions() {
+  get getOptions () {
     return this.options;
   }
 
   // Used for displaying what user has filtered and/or search on. Not all uri params are valid for this.
-  get activeFilters(): Array<iKeyVal> {
+  get activeFilters (): Array<any> {
     const valid = Object.keys(this.getTitles).concat(['q', 'range', 'geogrid', 'responsible', 'periodName', 'bbox', 'temporalRegion', 'culturalPeriods']);
     const params = utils.getCopy(this.searchModule.getParams);
-    const filters: Array<iKeyVal> = [];
+    const filters: Array<any> = [];
 
     valid.forEach((key: string) => {
       if (typeof params[key] === 'string') {

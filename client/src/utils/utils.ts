@@ -1,9 +1,9 @@
 // @ts-ignore
 import striptags from 'striptags';
 import ISO6391 from 'iso-639-1';
+import lookup from 'country-code-lookup';
 
 const debounceMap: any = {};
-let lookup: any = null;
 
 export default {
 
@@ -30,19 +30,6 @@ export default {
 
   objectIsEmpty (obj: any): boolean {
     return !this.objectIsNotEmpty(obj);
-  },
-
-  isMobile () {
-    return innerWidth <= 767 || 'ontouchstart' in window;
-  },
-
-  blurMobile () {
-    if (this.isMobile()) {
-      let focused: any = document.activeElement;
-      if (focused && typeof focused.blur === 'function') {
-        focused.blur();
-      }
-    }
   },
 
   objectEquals (aRaw: any, bRaw: any, ignoreParams?: string[]) {
@@ -139,24 +126,19 @@ export default {
 
   getMarked (text: string, word: string): string {
     if (text) {
-      text = text.trim();
       word = word.trim();
+      text = text.trim();
 
       if (word) {
         if (word.includes('|')) {
           word = word.split('|').map((w: string) => this.escReg(w)).join('|');
-
         } else {
           word = this.escReg(word);
         }
-
-        return text.replace(new RegExp(word, 'ig'), (m: string) => {
-          return `<span class="bg-lightYellow">${ m }</span>`;
-        });
+        return text.replace(new RegExp(word, 'ig'), '<span class="bg-lightYellow">$&</span>');
       }
-      return text;
     }
-    return '';
+    return text || '';
   },
 
   getSorted (arr: any, prop: string) {
@@ -167,14 +149,6 @@ export default {
       return arr.slice().sort((a: any, b: any) => a[prop]?.toLowerCase() < b[prop]?.toLowerCase() ? -1 : (a[prop]?.toLowerCase() > b[prop]?.toLowerCase() ? 1 : 0));
     }
     return null;
-  },
-
-  getScript (url: string, callback?: Function) {
-    const script: any = document.createElement('script');
-    script.onload = callback;
-    script.async = true;
-    script.src = url;
-    document.body.appendChild(script);
   },
 
   cleanText (text: string, allowNewline: boolean): string {
@@ -227,7 +201,7 @@ export default {
     return arr;
   },
 
-  getGradient(opacity: number) {
+  getGradient (opacity: number) {
     let gradient: any = {};
 
     for (let i = 1; i <= 10; i++) {
@@ -251,16 +225,16 @@ export default {
   },
 
   tmpId: 1,
-  getUniqueId(): number {
+  getUniqueId (): number {
     return this.tmpId++
   },
 
-  // Trim text to given max length, If text is short than length return text, else return substring text to length
-  trimString(text: string, maxLength: number): string {
+  // trims text to given max length, If text is short than length return text, else return substring text to length
+  trimString (text: string, maxLength: number): string {
     return text.length > maxLength ? text.substring(0, maxLength) + "..." : text;
   },
 
-  // Escapes html
+  // escapes html
   escHtml (html: string) {
     const map: any = {
       '<': '&lt;',
@@ -276,7 +250,7 @@ export default {
     return text.replace(/(?:https?):\/\/[a-z0-9_\.\:\-\+\/]*[a-z0-9\/]/gi, url => '<a class="text-blue hover:underline break-word" target="_blank" href="' + this.escHtml(url) + '">' + this.escHtml(url) + '</a>');
   },
 
-  // Returns common used marker types
+  // returns common used marker types
   getMarkerTypes (generalModule: any) {
     return {
       point: {
@@ -306,44 +280,76 @@ export default {
         attribution: '&copy; <a href="https://osm.org/copyright" target="_blank">OpenStreetMap</a> contributors',
       }, maxZoom ? { maxZoom: 19 } : {}, allOps ? { maxNativeZoom: 19, noWrap: true } : {})),
       'Open topo.': L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', Object.assign({
-        attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors, <a href="http://viewfinderpanoramas.org" target="_blank">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org" target="_blank">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank">CC-BY-SA</a>)',
+        attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors, <a href="https://viewfinderpanoramas.org" target="_blank">SRTM</a> | Map style: &copy; <a href="https://opentopomap.org" target="_blank">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank">CC-BY-SA</a>)',
       }, maxZoom ? { maxZoom: 17 } : {}, allOps ? { maxNativeZoom: 17 } : {})),
-      'Google sat.': L.tileLayer('http://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', Object.assign({
+      'Google sat.': L.tileLayer('https://{s}.google.com/vt/lyrs=s&hl=en&x={x}&y={y}&z={z}', Object.assign({
         attribution: googleAttr,
         subdomains:['mt0','mt1','mt2','mt3'],
       }, maxZoom ? { maxZoom: 19 } : {}, allOps ? { maxNativeZoom: 19 } : {})),
-      'Google terr.': L.tileLayer('http://{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}', Object.assign({
+      'Google terr.': L.tileLayer('https://{s}.google.com/vt/lyrs=p&hl=en&x={x}&y={y}&z={z}', Object.assign({
         attribution: googleAttr,
         subdomains:['mt0','mt1','mt2','mt3'],
       }, maxZoom ? { maxZoom: 19 } : {}, allOps ? { maxNativeZoom: 19 } : {})),
-      'Google street': L.tileLayer('http://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', Object.assign({
+      'Google street': L.tileLayer('https://{s}.google.com/vt/lyrs=m&hl=en&x={x}&y={y}&z={z}', Object.assign({
         attribution: googleAttr,
         subdomains:['mt0','mt1','mt2','mt3']
       }, maxZoom ? { maxZoom: 19 } : {}, allOps ? { maxNativeZoom: 19 } : {})),
-      'Google hybr.': L.tileLayer('http://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', Object.assign({
+      'Google hybr.': L.tileLayer('https://{s}.google.com/vt/lyrs=s,h&hl=en&x={x}&y={y}&z={z}', Object.assign({
         attribution: googleAttr,
         subdomains:['mt0','mt1','mt2','mt3']
       }, maxZoom ? { maxZoom: 19 } : {}, allOps ? { maxNativeZoom: 19 } : {})),
     };
   },
 
-  // Languages are given as ISO6391-1. Present them as whole names on screen.
-  getLanguage(lang: string) {
+  // languages are given as ISO6391-1. Present them as whole names on screen.
+  getLanguage (lang: string) {
     if (lang) {
       if ((lang.trim() == 'und') || (lang.trim() == '')) {
         return 'N/A';
       }
-      // Native language representation - ISO6391.getNativeName(lang)
+      // native language representation - ISO6391.getNativeName(lang)
       return this.sentenceCase(ISO6391.getName(lang.trim().toLowerCase()));
     }
     return 'N/A';
   },
 
-  // Get country short name
-  getCountryCode(country: string) {
-    if (!lookup) {
-      lookup = require('country-code-lookup');
-    }
+  // gets country short name
+  getCountryCode (country: string) {
     return lookup.byCountry(country)?.iso3 ?? country;
+  },
+
+  // tries to return the value from the callback, default val (null) if fails
+  tryGet (callback: Function, val = null) {
+    try {
+      val = callback();
+    } catch (ex) {}
+
+    return val;
+  },
+
+  // simple fetch http get & post requests
+  async request (path: string, params?: any, method: string = 'GET') {
+    let url = __APP_ENV__.apiUrl + path;
+    let body = undefined;
+
+    if (method === 'POST') {
+      body = new FormData();
+      for (let key in params) {
+        body.append(key, params[key]);
+      }
+    } else if (params) {
+      url = this.paramsToString(url, params);
+    }
+
+    const ret: any = { data: null, ok: true };
+    try {
+      const res: any = await fetch(url, { method, body });
+      const text = (await res.text())?.trim();
+      ret.data = this.tryGet(() => JSON.parse(text), text);
+    } catch (ex) {
+      ret.ok = false;
+    }
+
+    return ret;
   }
 };

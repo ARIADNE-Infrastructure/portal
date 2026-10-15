@@ -1,4 +1,3 @@
-<!-- Front page -->
 <template>
 	<div class="pt-3x px-base max-w-screen-md mx-auto text-mmd">
     <h1 class="text-2xl mb-md">Contact</h1>
@@ -75,7 +74,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { $ref, $computed } from 'vue/macros';
-import { contactModule } from "@/store/modules";
+import { contactModule } from '@/store/modules';
 
 let isSending: boolean = $ref(false);
 const captcha: any = $ref(null);

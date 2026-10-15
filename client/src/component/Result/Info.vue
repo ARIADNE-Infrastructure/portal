@@ -28,8 +28,7 @@
 
 <script setup lang="ts">
 import { $computed } from 'vue/macros';
-import { generalModule, searchModule, aggregationModule } from "@/store/modules";
-import { iKeyVal } from '@/store/modules/Aggregation';
+import { generalModule, searchModule, aggregationModule } from '@/store/modules';
 import utils from '@/utils/utils';
 
 defineProps<{
@@ -40,7 +39,6 @@ const params = $computed(() => searchModule.getParams);
 const result = $computed(() => searchModule.getResult);
 const perPage = $computed(() => parseInt(searchModule.getPerPage));
 const activeFilters = $computed(() => aggregationModule.activeFilters);
-const isNoFormat = $computed(() => generalModule.isNoFormat);
 const searchQuery: string = $computed(() => activeFilters.find((f: any) => f.key === 'q')?.val || '');
 
 const currentPage: number = $computed(() => {
@@ -50,14 +48,14 @@ const currentPage: number = $computed(() => {
 
 const lastPage: number = $computed(() => Math.ceil(result.total.value / perPage));
 
-const getFilterTitle = (filter: iKeyVal): string => {
+const getFilterTitle = (filter: any): string => {
   if (filter.key === 'q') {
     return 'Search';
   }
   return aggregationModule.getTitle(filter.key);
 };
 
-const getFilterValue = (filter: iKeyVal): string => {
+const getFilterValue = (filter: any): string => {
   const filterVal = filter.val || '';
   if (filter.key === 'bbox') {
     return filterVal.split(',').map(v => Math.round(parseFloat(v.trim()))).join(',');
@@ -65,7 +63,7 @@ const getFilterValue = (filter: iKeyVal): string => {
   if (filter.key === 'isPartOf') {
     return params.isPartOfLabel || filterVal
   }
-  if (isNoFormat(filterVal) && (filter.key === 'placeName' || filter.key === 'spatial' || filter.key === 'nativeSubject' || filter.key === 'temporal' || filter.key === 'country' || filter.key === 'location')) {
+  if (generalModule.isNoFormat(filterVal) && (filter.key === 'placeName' || filter.key === 'spatial' || filter.key === 'nativeSubject' || filter.key === 'temporal' || filter.key === 'country' || filter.key === 'location')) {
     return filterVal;
   }
   if (filter.key === 'temporalRegion' || filter.key === 'dataType' || filter.key === 'placeName') {
@@ -86,7 +84,7 @@ const getFilterValue = (filter: iKeyVal): string => {
   return filterVal;
 };
 
-const removeFilter = (filter: iKeyVal) => {
+const removeFilter = (filter: any) => {
   if (filter.key === 'isPartOf') {
       delete params.isPartOfLabel;
       searchModule.updateParams(params);

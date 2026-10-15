@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="whitespace-no-wrap select-none bg-white text-left"
-    :style="{ minWidth: minWidthStyle }"
-  >
+  <div class="whitespace-no-wrap select-none bg-white text-left" :style="{ minWidth: minWidthStyle }">
     <div
       class="border-base h-full flex justify-between items-center overflow-x-hidden"
       :class="selectedClass"
@@ -19,26 +16,14 @@
         v-model="search"
       />
 
-      <i
-        class="fa-chevron-down fas mr-sm duration-300 px-sm text-sm"
-        :class="{ 'transform rotate-180': open }"
-      />
+      <i class="fa-chevron-down fas mr-sm duration-300 px-sm text-sm" :class="{ 'transform rotate-180': open }" />
     </div>
 
     <div class="relative">
-      <div
-        v-if="open"
-        class="border-base absolute left-0 w-full bg-white border-t-0 z-20 shadow-bottom"
-        :class="dropdownClass"
-      >
-        <ul
-          v-if="filteredOptions.length"
-        >
-          <template
-            v-for="(group, groupId) of groupedFilteredOptions"
-          >
-            <li
-              v-for="(option, optionIndex) of group"
+      <div v-if="open" class="border-base absolute left-0 w-full bg-white border-t-0 z-20 shadow-bottom" :class="dropdownClass">
+        <ul v-if="filteredOptions.length">
+          <template v-for="(group, groupId) of groupedFilteredOptions">
+            <li v-for="(option, optionIndex) of group"
               :key="`${ groupId }-${ optionIndex }`"
               class="p-sm relative w-full block truncate text-md"
               :class="{
@@ -48,21 +33,14 @@
               }"
               @click="select(option)"
             >
-              <span
-                class="flex items-center"
-                :class="{ 'font-bold': option.val === value }"
-              >
+              <span class="flex items-center" :class="{ 'font-bold': option.val === value }">
                 {{ option.text }}
               </span>
             </li>
           </template>
         </ul>
 
-        <div
-          v-else
-          class="p-sm text-md"
-          @click="leave"
-        >
+        <div v-else class="p-sm text-md" @click="leave">
           No matches..
         </div>
       </div>

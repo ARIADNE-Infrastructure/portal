@@ -1,6 +1,6 @@
 <template>
   <div class="ariadne-map ariadne-map--resource">
-    <div v-show="hasMapData" class="xxx-mb-lg" :class="{ 'leaflet-wrapper--hide-similar': !showNearby }">
+    <div v-show="hasMapData" :class="{ 'leaflet-wrapper--hide-similar': !showNearby }">
       <div id="map" :style="{ height: getMapSize() }"></div>
 
       <div class="bg-lightGray-60">
@@ -8,30 +8,15 @@
 
           <div class="py-md px-base flex items-center w-full">
 
-            <i v-if="isPolygonSpatial"
-              class="fa fa-draw-polygon text-red text-2xl mr-sm"
-            />
-            <img v-else
-              :src="markerTypes.point.current"
-              width="15"
-              class="inline mr-sm"
-              alt="current marker"
-            >
+            <i v-if="isPolygonSpatial" class="fa fa-draw-polygon text-red text-2xl mr-sm" />
+            <img v-else :src="markerTypes.point.current" width="15" class="inline mr-sm" alt="current marker">
 
             Current resource <div v-if="locationIsApproximate">&nbsp;( Resource location is approximate )</div>
 
             <template v-if="hasNearbyResources">
-              <img
-                :src="markerTypes.point.marker"
-                width="15"
-                class="inline ml-lg mr-sm"
-                alt="similar marker"
-              >
+              <img :src="markerTypes.point.marker" width="15" class="inline ml-lg mr-sm" alt="similar marker">
               Nearby resource
-              <b-link
-                class="ml-sm"
-                :clickFn="() => toggleNearby()"
-              >
+              <b-link class="ml-sm" :clickFn="() => toggleNearby()">
                 <b v-if="showNearby">(hide)</b><b v-else>(show)</b>
               </b-link>
             </template>
@@ -76,11 +61,11 @@
 <script setup lang="ts">
 import { nextTick, onMounted } from 'vue';
 import { $ref, $computed } from 'vue/macros';
-import { resourceModule, searchModule, generalModule } from "@/store/modules";
-import * as L from 'leaflet';
+import { resourceModule, searchModule, generalModule } from '@/store/modules';
+import L from 'leaflet';
 import 'leaflet.heat';
-import BLink from '../Base/Link.vue';
 import utils from '@/utils/utils';
+import BLink from '../Base/Link.vue';
 
 // WKT reader/helper for map
 import 'wicket/wicket-leaflet';
@@ -117,7 +102,7 @@ const setMapSize = (size: string) => {
 
 const getMapSize = (): string => {
   if (mapSize === 'small') {
-    return '300px';
+    return '350px';
   }
   if (mapSize === 'medium') {
     return 'max(50vh, 400px)';

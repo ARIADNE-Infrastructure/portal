@@ -1,22 +1,10 @@
 <!-- Front page -->
 <template>
   <div class="border-base border-gray mb-md">
-    <div
-      class="p-md text-md bg-lightGray cursor-pointer select-none flex items-center justify-between"
-      :class="{ 'transition-all duration-300 hover:bg-gray': hover }"
-      @click="toggle"
-    >
-      <help-tooltip
-        :enabled="!!description"
-        top="-3.1rem"
-        left="-0.85rem"
-        messageClasses="bg-yellow text-white"
-      >
+    <div class="p-md text-md bg-lightGray cursor-pointer select-none flex items-center justify-between" :class="{ 'transition-all duration-300 hover:bg-gray': hover }" @click="toggle">
+      <help-tooltip :enabled="!!description" top="-3.1rem" left="-0.85rem" messageClasses="bg-yellow text-white">
         <div>
-          <i
-            class="fa-chevron-right fas mr-sm duration-200"
-            :class="{ 'transform rotate-90': show }"
-          />
+          <i class="fa-chevron-right fas mr-sm duration-200" :class="{ 'transform rotate-90': show }" />
 
           <template v-if="titleActive && titleInactive">
             <template v-if="show">{{ titleActive }}</template>
@@ -36,7 +24,6 @@
       v-on:before-enter="leave" v-on:enter="enter"
       v-on:before-leave="enter" v-on:leave="leave"
     >
-      <!-- overflow-hidden -->
       <div
         v-if="show"
         :style="maxHeight && maxHeight < reactiveHeight ? ('max-height:' + maxHeight + 'px') : ''"
@@ -53,7 +40,7 @@
 import { watch, onMounted, nextTick } from 'vue';
 import { $ref, $computed, $$ } from 'vue/macros';
 import utils from '@/utils/utils';
-import HelpTooltip from '@/component/Help/Tooltip.vue';
+import HelpTooltip from '@/component/Base/Tooltip.vue';
 
 const props = withDefaults(defineProps<{
   title?: string,
@@ -77,11 +64,9 @@ let show: boolean = $ref(false);
 const toggle = (): void => {
   show = !show;
 }
-
 const enter = (el: HTMLElement): void => {
   el.style.height = el.scrollHeight + 'px';
 }
-
 const leave = (el: HTMLElement): void => {
   el.style.height = '0px';
 }
