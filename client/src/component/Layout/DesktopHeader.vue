@@ -3,7 +3,7 @@
     <div class="flex relative items-center max-w-screen-xl mx-auto h-4x">
       <!-- logo -->
       <b-link to="/" class="ml-base flex transition-opacity duration-300 hover:opacity-80" style="margin-bottom: -28px">
-        <img :src="`${ assets }/logo.png`" class="backface-hidden" alt="Ariadne logo" />
+        <img :src="`${ assets }/logo.png`" class="backface-hidden" width="63" height="55" alt="Ariadne logo" />
         <p class="text-red text-2x" style="font-family: 'PT Sans'; white-space: nowrap; margin-top: -7px">
           ARIADNE PORTAL
         </p>

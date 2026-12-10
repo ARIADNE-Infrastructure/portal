@@ -49,19 +49,19 @@
               <div class="ml-base flex">
                 <help-tooltip v-if="isCtsCertified" title="CoreTrustSeal Certified" top=".3rem" right="3.5rem">
                   <a href="https://www.coretrustseal.org/" target="_blank" class="w-3x h-3x">
-                    <img :src="`${ assets }/resource/cts.png`" alt="CoreTrustSeal Certified" class="w-full backface-hidden">
+                    <img :src="`${ assets }/resource/cts.png`" width="300" height="300" alt="CoreTrustSeal Certified" class="w-full backface-hidden">
                   </a>
                 </help-tooltip>
 
                 <help-tooltip v-if="hasIiifUrls" title="Has iiif images" top=".-3rem" right="3.5rem">
                   <span class="w-3x h-3x grayscale hover:grayscale-0 transition-all duration-300" style="transform:scale(0.7);">
-                    <img :src="`${ assets }/resource/iiif.png`" alt="Has iiif images" class="w-full backface-hidden">
+                    <img :src="`${ assets }/resource/iiif.png`" width="300" height="300" alt="Has iiif images" class="w-full backface-hidden">
                   </span>
                 </help-tooltip>
 
                 <help-tooltip v-if="hasObjectUrls" title="Has 3d objects" top=".-3rem" right="3.5rem">
                   <span class="w-3x h-3x grayscale hover:grayscale-0 transition-all duration-300">
-                    <img :src="`${ assets }/resource/3d.png`" alt="has 3d data" class="w-full backface-hidden">
+                    <img :src="`${ assets }/resource/3d.png`" width="300" height="300" alt="has 3d data" class="w-full backface-hidden">
                   </span>
                 </help-tooltip>
               </div>
@@ -159,6 +159,10 @@ const initResource = async (id: any, force: boolean = false) => {
 
   if (resource?.id && resource.id === id && !force) {
     return;
+  }
+
+  if (!force) {
+    resourceModule.setResourceParamsThematical('');
   }
 
   await resourceModule.setResource(id);

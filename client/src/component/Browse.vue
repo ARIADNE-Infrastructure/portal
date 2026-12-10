@@ -16,7 +16,7 @@
           <i class="mr-sm" :class="link.icon"></i>
           {{ utils.sentenceCase(link.id) }}
         </span>
-        <img :src="`${ assets }/frontpage/${ link.id }.png`" :alt="link.id" class="w-full transition-opacity duration-300 group-hover:opacity-80 backface-hidden">
+        <img :src="`${ assets }/frontpage/${ link.id }.png`" width="550" height="350" :alt="link.id" class="w-full transition-opacity duration-300 group-hover:opacity-80 backface-hidden">
       </b-link>
     </div>
   </div>

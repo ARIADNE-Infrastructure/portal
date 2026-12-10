@@ -1,7 +1,7 @@
 <template>
   <footer class="bg-darkGray-40 xl:px-base absolute bottom-0 w-full h-8x text-mmd">
     <div class="h-full mx-auto px-base flex items-center justify-center text-center">
-      <img :src="`${ assets }/eu-flag.png`" alt="eu flag" class="hidden md:block">
+      <img :src="`${ assets }/eu-flag.png`" width="46" height="31" alt="eu flag" class="hidden md:block">
       <div class="text-white md:pl-base">
         <p class="inline sm:block mb-sm">
           &copy; {{ new Date().getFullYear() }} the ARIADNEplus partners &amp; ARIADNE RI AISBL members. All rights reserved.

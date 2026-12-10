@@ -18,8 +18,8 @@ import utils from '@/utils/utils';
 
 import L from 'leaflet';
 import Geohash from 'latlon-geohash';
-import 'leaflet.heat';
-import 'leaflet.markercluster';
+import { HeatLayer } from 'leaflet.heat';
+import { MarkerClusterGroup } from 'leaflet.markercluster';
 import 'leaflet-draw';
 import 'wicket/wicket-leaflet';
 import Wkt from 'wicket';
@@ -31,8 +31,8 @@ const emit = defineEmits(['markerViewUpdate']);
 const markerTypes = utils.getMarkerTypes(generalModule);
 
 // Render cluster markers when this limit is reached
-let clusterMarkers: L.MarkerClusterGroup | null = null;
-let heatMap: L.HeatLayer | null = null;
+let clusterMarkers: MarkerClusterGroup | null = null;
+let heatMap: HeatLayer | null = null;
 let drawLayer: any = null;
 let currentMapBounds: any = null;
 let first: boolean = true;
@@ -91,7 +91,7 @@ const setMap = async () => {
  * Creates clusters and markers and add to map as new layer.
  */
 const setupClusterMarkers = () => {
-  clusterMarkers = new L.MarkerClusterGroup();
+  clusterMarkers = new MarkerClusterGroup();
   currentResultState.hits.forEach((resource: any) => {
     let resourceTitle = 'No title';
     if (resource.data?.title?.text) {
@@ -234,7 +234,7 @@ const setupHeatMap = async () => {
     mapPoints.push([decoded.lat, decoded.lon, hp["doc_count"]]);
     boundsPoints.push([decoded.lat, decoded.lon]);
   });
-  heatMap = L.heatLayer(mapPoints, {
+  heatMap = new HeatLayer(mapPoints, {
     radius: 10,
     max: max,
     maxZoom: 9,

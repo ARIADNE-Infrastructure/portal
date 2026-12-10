@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div v-if="resource">
     <section v-if="collection?.hits?.length && collection.total" :class="sectionClass">
       <h3 class="text-lg font-bold mb-lg">
         <i class="fas fa-copy mr-sm"></i>
@@ -31,7 +31,7 @@
 
       <resource-filtered-items :items="resource.isAboutResource">
         <template v-slot="{ item }">
-          <b-link :href="item.id" target="_blank" >
+          <b-link :href="item.id" target="_blank">
             {{ item.title.text }}
           </b-link>
         </template>
@@ -59,16 +59,13 @@
       <p class="mb-md">
         Thematically similar resources based on terms in common of:
       </p>
-      <p class="mb-lg">
-        <select class="border-base p-sm"
-          v-model="resourceParams.thematical"
-          v-on:change="initResource(resource.id, true)">
-          <option v-for="(val, key) in thematicals"
-            :key="key"
-            :value="key">
-            {{ val }}
-          </option>
-        </select>
+      <p class="flex mb-lg">
+        <b-select
+          :value="resourceParams.thematical"
+          :options="thematicals"
+          color="blue"
+          @input="handleThematicalChange"
+        />
       </p>
 
       <div v-if="resource.similar?.length">
@@ -107,15 +104,15 @@
 </template>
 
 <script setup lang="ts">
-import { onUnmounted } from 'vue';
 import { $computed } from 'vue/macros';
 import { resourceModule } from '@/store/modules';
 import utils from '@/utils/utils';
 import BLink from '@/component/Base/Link.vue';
+import BSelect from '@/component/Base/Select.vue';
 import HelpTooltip from '@/component/Base/Tooltip.vue';
 import ResourceFilteredItems from './FilteredItems.vue';
 
-defineProps<{
+const props = defineProps<{
   initResource: Function,
 }>();
 
@@ -124,11 +121,7 @@ const resource = $computed(() => resourceModule.getResource);
 const thematicals = $computed(() => resourceModule.getThematicals);
 const resourceParams = $computed(() => resourceModule.getResourceParams);
 
-// Todo: support multiple collections later
-const collection = $computed(() => Array.isArray(resource.collection) ? resource.collection[0] : resource.collection);
-
-// reset thematical selection
-onUnmounted(() => resourceModule.setResourceParamsThematical(''));
+const collection = $computed(() => !resource?.collection ? {} : (Array.isArray(resource.collection) ? resource.collection[0] : resource.collection));
 
 const getTitleSorted = (items: any) => {
   return utils.getSorted(items.map((s: any) => ({ ...s, text: s.title?.text ?? '' })), 'text');
@@ -140,5 +133,10 @@ const getResourceTypeName = (item: any): string => {
 
 const getResourceIcon = (item: any): string => {
   return resourceModule.getIconByTypeName(item.type?.[0]?.prefLabel);
+}
+
+const handleThematicalChange = (value: string) => {
+  resourceModule.setResourceParamsThematical(value);
+  props.initResource(resource.id, true)
 }
 </script>

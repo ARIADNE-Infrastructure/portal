@@ -1,4 +1,4 @@
-FROM php:8.5-apache
+FROM php:8.4-apache
 
 LABEL maintainer="SND <team-it@snd.gu.se>"
 
@@ -12,19 +12,17 @@ RUN apt-get update && apt-get install -y \
     unzip
 
 # Copy opcache config.
-COPY /server/docker/opcache/opcache.ini /usr/local/etc/php/conf.d/
+COPY ./server/docker/opcache/opcache.ini /usr/local/etc/php/conf.d/
 
 # Delete the PHP source.
 RUN docker-php-source delete
 
 # Copy the Apache configuration.
-COPY server/docker/apache/default.conf /etc/apache2/sites-available/000-default.conf
-
-# Copy PHP composer vendor folder
-RUN php -r "readfile('http://getcomposer.org/installer');" | php -- --install-dir=/usr/bin/ --filename=composer
+COPY ./server/docker/apache/default.conf /etc/apache2/sites-available/000-default.conf
 
 # Enable Apache mods.
 RUN a2enmod rewrite
+RUN a2enmod headers
 RUN a2enmod deflate
 
 # Set permissions for apache.
@@ -42,8 +40,6 @@ COPY  ./server/classes/ /var/www/classes
 # PHP Composer stuff
 COPY ./server/composer.json /var/www/
 COPY ./server/composer.lock /var/www/
+COPY ./server/composer.phar /usr/bin/composer
+RUN chmod +x /usr/bin/composer
 RUN composer install -d /var/www/ --no-scripts --ignore-platform-reqs
-
-# Convenient stuff
-RUN echo 'alias ll="ls -la"' >> ~/.bashrc
-RUN apt-get install -y vim

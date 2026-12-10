@@ -1,6 +1,5 @@
 <template>
-  <div>
-
+  <div v-if="resource">
     <h3 class="text-lg font-bold mb-lg">
       <i class="fas fa-link mr-sm"></i>
       Resource links
@@ -40,16 +39,6 @@
           </b-link>
         </li>
 
-        <li class="border-gray border-b-base md:border-b-0 last:border-b-0">
-          <b-link
-            :href="resource.identifier"
-            target="_blank"
-            class="block py-md md:py-none md:px-md leading-1 hover:text-black group transition-all duration-300"
-          >
-            <i class="fas fa-share-alt mr-sm text-blue group-hover:text-black transition-all duration-300"></i>
-            <span class="group-hover:underline">Rdf</span>
-          </b-link>
-        </li>
         <template v-if="utils.validUrl(resource.landingPage)">
           <li
             class="relative border-gray border-b-base md:border-b-0 leading-1 last:border-b-0 transition-all duration-300"

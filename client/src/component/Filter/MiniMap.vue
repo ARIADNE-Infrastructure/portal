@@ -81,8 +81,8 @@ import utils from '@/utils/utils';
 
 import L from 'leaflet';
 import Geohash from 'latlon-geohash';
-import 'leaflet.heat';
-import 'leaflet.markercluster';
+import { HeatLayer } from 'leaflet.heat';
+import { MarkerClusterGroup } from 'leaflet.markercluster';
 import 'leaflet-draw';
 import 'wicket/wicket-leaflet';
 import Wkt from 'wicket';
@@ -96,8 +96,8 @@ defineProps<{
 
 const route = useRoute();
 
-let clusterMarkers: L.MarkerClusterGroup | null = null;
-let heatMap: L.HeatLayer | null = null;
+let clusterMarkers: MarkerClusterGroup | null = null;
+let heatMap: HeatLayer | null = null;
 let drawLayer: any = null;
 let mapObj: any = null;
 let isUnmounted: boolean = false;
@@ -165,7 +165,7 @@ const setMiniMapFromState = async (noCenter: boolean = false) => {
 
 // sets cluster markers
 const setClusterMarkers = (markerResources: any, noCenter: boolean) => {
-  clusterMarkers = new L.MarkerClusterGroup();
+  clusterMarkers = new MarkerClusterGroup();
   let points: any = [];
 
   markerResources.forEach((resource: any) => {
@@ -261,7 +261,7 @@ const setHeatMap = (heatPoints: any, noCenter: boolean) => {
     points.push([decoded.lat, decoded.lon]);
   });
 
-  heatMap = L.heatLayer(mapPoints, {
+  heatMap = new HeatLayer(mapPoints, {
     radius: 10,
     max: max,
     maxZoom: 9,

@@ -175,11 +175,12 @@ class Query {
    * Returns query stripped from operator doublets if contains any chars
    */
   private function getAdvancedQuery ($q) {
+    $forced = str_starts_with($q, '/') && str_ends_with($q, '/');
     $advanced = str_split('*~-+|');
     $chars = null;
     $type = null;
 
-    if ((str_contains($q, '[') && str_contains($q, ']')) || (str_contains($q, '{') && str_contains($q, '}'))) {
+    if ($forced || (str_contains($q, '[') && str_contains($q, ']')) || (str_contains($q, '{') && str_contains($q, '}'))) {
       $chars = array_merge($advanced, str_split('[]{}()?^'));
       $type = 'regexp';
     } else {
@@ -194,7 +195,7 @@ class Query {
 
     if ($type) {
       $regs = array_map(fn($ch) => sprintf('/\%s+/', $ch), $chars);
-      return ['type' => $type, 'q' => preg_replace($regs, $chars, Utils::escapeLuceneValue($q, false, $chars))];
+      return ['type' => $type, 'q' => preg_replace($regs, $chars, Utils::escapeLuceneValue($forced ? substr($q, 1, -1) : $q, false, $chars))];
     }
     return null;
   }

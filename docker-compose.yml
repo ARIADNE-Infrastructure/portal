@@ -2,6 +2,7 @@
 
 services:
   ariadne-server:
+    platform: linux/amd64
     build:
       context: .
       dockerfile: server/docker/server.dockerfile

@@ -22,19 +22,19 @@
 
           <help-tooltip v-if="getIsCtsCertified(res)" title="CoreTrustSeal Certified" :isCenter="false" top="1rem" left="2.5rem">
             <a href="https://www.coretrustseal.org/" target="_blank" class="mt-sm w-2x h-2x">
-              <img :src="`${ assets }/resource/cts.png`" alt="CoreTrustSeal Certified" class="w-full backface-hidden">
+              <img :src="`${ assets }/resource/cts.png`" width="300" height="300" alt="CoreTrustSeal Certified" class="w-full backface-hidden">
             </a>
           </help-tooltip>
 
           <help-tooltip v-if="hasIiifUrls(res)" title="Has iiif images" :isCenter="false" top="1rem" left="2.5rem">
             <span class="mt-sm w-2x h-2x grayscale hover:grayscale-0 transition-all duration-300" style="transform:scale(0.7);">
-              <img :src="`${ assets }/resource/iiif.png`" alt="Iiif" class="w-full backface-hidden">
+              <img :src="`${ assets }/resource/iiif.png`" width="300" height="300" alt="Iiif" class="w-full backface-hidden">
             </span>
           </help-tooltip>
 
           <help-tooltip v-if="hasObjectUrls(res)" title="Has 3d objects" :isCenter="false" top="1rem" left="2.5rem">
             <span class="mt-sm w-2x h-2x grayscale hover:grayscale-0 transition-all duration-300">
-              <img :src="`${ assets }/resource/3d.png`" alt="has 3d data" class="w-full backface-hidden">
+              <img :src="`${ assets }/resource/3d.png`" width="300" height="300" alt="has 3d data" class="w-full backface-hidden">
             </span>
           </help-tooltip>
         </div>

@@ -7,7 +7,7 @@
       <div class="flex items-center h-4x">
         <!-- logo -->
         <span @click="navigate('/')" class="block p-base cursor-pointer">
-          <img :src="`${ assets }/logo.png`" class="transition-opacity duration-300 hover:opacity-80 backface-hidden" alt="logo">
+          <img :src="`${ assets }/logo.png`" class="transition-opacity duration-300 hover:opacity-80 backface-hidden" width="63" height="55" alt="logo">
         </span>
 
         <!-- stacked menu toggle -->

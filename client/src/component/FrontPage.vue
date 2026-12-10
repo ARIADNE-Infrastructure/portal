@@ -3,7 +3,7 @@
   <div class="pt-3x max-w-screen-lg mx-auto">
     <div class="px-2x pb-4x pt-4x lg:pt-8x 2xl:pt-11x relative z-10">
       <div class="flex items-center justify-center relative">
-        <img :src="`${ assets }/frontpage/big-logo.png`" alt="ariadne logo" class="mb-xl">
+        <img :src="`${ assets }/frontpage/big-logo.png`" width="500" height="112" alt="ariadne logo" class="mb-xl">
         <div
           class="text-green font-bold italic whitespace-nowrap logo-text">
           Research Infrastructure

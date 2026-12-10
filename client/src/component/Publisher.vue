@@ -8,7 +8,7 @@
             <img :src="utils.validUrl(publisher.img) ? publisher.img : `${assets}/publishers/${utils.escHtml(publisher.img)}`" alt="logo">
           </div>
           <a href="https://www.coretrustseal.org/" target="_blank" class="block mt-md xl:ml-md xl:mt-none" style="width:75px" v-if="ctsCertified">
-            <img :src="`${assets}/resource/cts.png`" alt="CoreTrustSeal Certified">
+            <img :src="`${assets}/resource/cts.png`" width="300" height="300" alt="CoreTrustSeal Certified">
           </a>
         </div>
 
@@ -78,7 +78,6 @@ const params = $computed(() => searchModule.getParams);
 const result = $computed(() => searchModule.getResult);
 const assets: string = $computed(() => generalModule.getAssetsDir);
 const showMap: boolean = $computed(() => window.innerWidth > 1000);
-const publishers = $computed(() => generalModule.getPublishers);
 let publisher: any = $ref(null);
 
 const ctsCertified: boolean = $computed(() => publisher ? resourceModule.getCtsCertified.includes(publisher.title) : false);

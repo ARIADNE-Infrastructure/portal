@@ -19,7 +19,7 @@ export const operatorOptions = [
 
 export const perPageOptions = Array.from(new Array(50 / 5)).map((val, i) => {
   i = i * 5 + 5;
-  return { val: i.toString(), 'text': i.toString(), group: 'default' };
+  return { val: i.toString(), text: i.toString(), group: 'default' };
 });
 
 export const whatOrderOptions = [

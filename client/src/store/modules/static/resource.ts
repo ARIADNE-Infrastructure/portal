@@ -56,13 +56,13 @@ export const typesTemporary = {
   'Thematic Survey (http://purl.org/heritagedata/schemes/agl_et/concepts/147326)': 'thematicsurvey', // naming to be fixed..
 };
 
-export const thematicals = {
-  '': 'Subject & Time period',
-  'title': 'Title',
-  'location': 'Location',
-  'subject': 'Subject',
-  'temporal': 'Time period',
-};
+export const thematicals = [
+  { val: '', text: 'Subject & Time period', group: 'default' },
+  { val: 'title', text: 'Title', group: 'default' },
+  { val: 'location', text: 'Location', group: 'default' },
+  { val: 'subject', text: 'Subject', group: 'default' },
+  { val: 'temporal', text: 'Time period', group: 'default' },
+];
 
 export const ctsCertified = [
   'Archaeology Data Service',
